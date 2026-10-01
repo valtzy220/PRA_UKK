@@ -50,7 +50,8 @@ public static class DatabaseHelper
             CREATE TABLE IF NOT EXISTS produk (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 nama VARCHAR(255) NOT NULL,
-                emoji VARCHAR(10) NOT NULL DEFAULT '📦',
+                kategori VARCHAR(100) NOT NULL DEFAULT 'Membership',
+                emoji VARCHAR(10) NOT NULL DEFAULT '',
                 harga DECIMAL(18, 2) NOT NULL,
                 stok INT NOT NULL DEFAULT 0,
                 is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -106,6 +107,14 @@ public static class DatabaseHelper
         ";
         cmd.ExecuteNonQuery();
 
+        // 3b. Pastikan kolom kategori ada jika tabel produk sudah dibuat sebelumnya
+        try
+        {
+            cmd.CommandText = "ALTER TABLE produk ADD COLUMN kategori VARCHAR(100) NOT NULL DEFAULT 'Membership';";
+            cmd.ExecuteNonQuery();
+        }
+        catch { }
+
         // 4. Trigger Pengurangan Stok Produk
         cmd.CommandText = @"
             DROP TRIGGER IF EXISTS trg_kurangi_stok;
@@ -136,15 +145,17 @@ public static class DatabaseHelper
         if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
         {
             cmd.CommandText = @"
-                INSERT INTO produk (nama, emoji, harga, stok) VALUES 
-                ('Membership Bulanan', '🏅', 300000, 10),
-                ('Personal Trainer (1 sesi)', '🏋️', 150000, 5),
-                ('Protein Shake', '🥤', 50000, 20),
-                ('Gym Gloves', '🧤', 75000, 15),
-                ('Yoga Class', '🧘', 100000, 8),
-                ('Suplemen BCAA', '💊', 120000, 12),
-                ('Handuk Gym', '🏖️', 35000, 25),
-                ('Locker Harian', '🔐', 15000, 50);
+                INSERT INTO produk (nama, kategori, emoji, harga, stok) VALUES 
+                ('Membership Bulanan', 'Membership', '', 150000, 50),
+                ('Membership Harian', 'Membership', '', 25000, 100),
+                ('Personal Trainer (1 Sesi)', 'Membership', '', 100000, 20),
+                ('Whey Protein Isolate 1kg', 'Suplemen', '', 350000, 15),
+                ('Creatine Monohydrate 300g', 'Suplemen', '', 150000, 25),
+                ('Air Mineral 600ml', 'Minuman', '', 5000, 80),
+                ('Isotonic Sport Drink', 'Minuman', '', 10000, 40),
+                ('Handuk Gym Microfiber', 'Aksesoris', '', 35000, 30),
+                ('Gym Gloves Leather', 'Aksesoris', '', 75000, 15),
+                ('Shaker Gym Bottle', 'Aksesoris', '', 45000, 25);
             ";
             cmd.ExecuteNonQuery();
         }
@@ -183,11 +194,19 @@ public static class DatabaseHelper
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
+            string kat = "Membership";
+            try
+            {
+                kat = reader["kategori"]?.ToString() ?? "Membership";
+            }
+            catch { }
+
             list.Add(new Produk
             {
                 Id = Convert.ToInt32(reader["id"]),
                 Nama = reader["nama"].ToString() ?? "",
-                Emoji = reader["emoji"].ToString() ?? "📦",
+                Kategori = kat,
+                Emoji = reader["emoji"]?.ToString() ?? "",
                 Harga = Convert.ToDecimal(reader["harga"]),
                 Stok = Convert.ToInt32(reader["stok"]),
                 IsActive = Convert.ToBoolean(reader["is_active"]),
@@ -198,29 +217,50 @@ public static class DatabaseHelper
         return list;
     }
 
-    public static void AddProduk(string nama, string emoji, decimal harga, int stok)
+    public static void AddProduk(string nama, string kategori, decimal harga, int stok)
     {
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "INSERT INTO produk (nama, emoji, harga, stok) VALUES (@nama, @emoji, @harga, @stok)";
+        cmd.CommandText = "INSERT INTO produk (nama, kategori, emoji, harga, stok) VALUES (@nama, @kategori, '', @harga, @stok)";
         cmd.Parameters.AddWithValue("@nama", nama);
-        cmd.Parameters.AddWithValue("@emoji", emoji);
+        cmd.Parameters.AddWithValue("@kategori", kategori);
         cmd.Parameters.AddWithValue("@harga", harga);
         cmd.Parameters.AddWithValue("@stok", stok);
         cmd.ExecuteNonQuery();
     }
 
-    public static void UpdateProduk(int id, string nama, string emoji, decimal harga, int stok)
+    public static void UpdateProduk(int id, string nama, string kategori, decimal harga, int stok)
     {
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "UPDATE produk SET nama = @nama, emoji = @emoji, harga = @harga, stok = @stok WHERE id = @id";
+        cmd.CommandText = "UPDATE produk SET nama = @nama, kategori = @kategori, harga = @harga, stok = @stok WHERE id = @id";
         cmd.Parameters.AddWithValue("@nama", nama);
-        cmd.Parameters.AddWithValue("@emoji", emoji);
+        cmd.Parameters.AddWithValue("@kategori", kategori);
         cmd.Parameters.AddWithValue("@harga", harga);
         cmd.Parameters.AddWithValue("@stok", stok);
         cmd.Parameters.AddWithValue("@id", id);
         cmd.ExecuteNonQuery();
+    }
+
+    public static bool DeleteProduk(int id)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+        try
+        {
+            cmd.CommandText = "DELETE FROM produk WHERE id = @id";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.ExecuteNonQuery();
+            return true;
+        }
+        catch
+        {
+            cmd.Parameters.Clear();
+            cmd.CommandText = "UPDATE produk SET is_active = 0 WHERE id = @id";
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.ExecuteNonQuery();
+            return false;
+        }
     }
 
     public static void SetProdukActive(int id, bool active)

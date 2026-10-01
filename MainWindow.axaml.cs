@@ -43,7 +43,11 @@ public partial class MainWindow : Window
         MinWidth = 900;
         MinHeight = 600;
         
-        Control view = user.Role switch
+        string role = user.Role?.ToLower() ?? string.Empty;
+        
+        System.Diagnostics.Debug.WriteLine($"---> ROLE USER ASLI: '{user.Role}' | HASIL TRIM/LOWER: '{role}'");
+        
+        Control view = role switch
         {
             "kasir" => new KasirView(user),
             "admin" => new AdminView(user),

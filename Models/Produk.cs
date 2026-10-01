@@ -8,7 +8,8 @@ public class Produk : INotifyPropertyChanged
 {
     public int Id { get; set; }
     public string Nama { get; set; } = "";
-    public string Emoji { get; set; } = "📦";
+    public string Kategori { get; set; } = "Membership";
+    public string Emoji { get; set; } = "";
     public decimal Harga { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.Now;

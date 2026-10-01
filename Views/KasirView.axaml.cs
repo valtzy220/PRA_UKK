@@ -1,43 +1,52 @@
-using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Threading;
-using fitness_gym.Models;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Threading;
+using fitness_gym.Data;
+using fitness_gym.Models;
 
 namespace fitness_gym.Views;
 
 public partial class KasirView : UserControl
 {
+    private readonly User _currentUser;
     private DispatcherTimer? _clockTimer;
     private decimal _totalHarga = 0;
     private decimal _jumlahBayar = 0;
+    private string _selectedCategory = "Semua";
+    private string _searchQuery = "";
 
-    public ObservableCollection<Produk> ListProduk { get; set; } = new();
+    private List<Produk> _allProduk = new();
+    public ObservableCollection<Produk> DisplayedProdukList { get; set; } = new();
     public ObservableCollection<CartItem> CartItems { get; set; } = new();
 
-    public KasirView()
+    public KasirView() : this(new User { Id = 1, NamaLengkap = "Kasir (Default)", Role = "kasir" })
+    {
+    }
+
+    public KasirView(User? user)
     {
         InitializeComponent();
+        _currentUser = user ?? new User { Id = 1, NamaLengkap = "Kasir", Role = "kasir" };
 
-        ProdukList.ItemsSource = ListProduk;
-        CartList.ItemsSource = CartItems;
+        UserNameText.Text = $"Kasir: {_currentUser.NamaLengkap}";
+
+        ProdukItemsControl.ItemsSource = DisplayedProdukList;
+        CartItemsControl.ItemsSource = CartItems;
 
         StartClock();
-        LoadSampleData();
+        LoadProductsFromDatabase();
     }
 
-// Tambahkan constructor ini:
-    public KasirView(object? userOrData) : this()
+    public KasirView(object? userOrData) : this(userOrData as User)
     {
-        if (userOrData != null)
-        {
-            UserNameText.Text = $"Halo, {userOrData}";
-        }
     }
 
-    #region Timer & Initialization
+    #region Clock
     private void StartClock()
     {
         UpdateClock();
@@ -53,24 +62,81 @@ public partial class KasirView : UserControl
     {
         ClockText.Text = DateTime.Now.ToString("dd MMM yyyy HH:mm:ss");
     }
+    #endregion
 
-    private void LoadSampleData()
+    #region Data Loading & Filtering
+    private void LoadProductsFromDatabase()
     {
-        ListProduk.Clear();
-        ListProduk.Add(new Produk { Id = 1, Nama = "Whey Protein 1kg", Emoji = "🥤", Harga = 350000, Stok = 10 });
-        ListProduk.Add(new Produk { Id = 2, Nama = "Creatine Monohydrate", Emoji = "⚡", Harga = 150000, Stok = 15 });
-        ListProduk.Add(new Produk { Id = 3, Nama = "Air Mineral 600ml", Emoji = "💧", Harga = 5000, Stok = 50 });
-        ListProduk.Add(new Produk { Id = 4, Nama = "Gym Towel / Handuk", Emoji = "🧹", Harga = 45000, Stok = 8 });
-        ListProduk.Add(new Produk { Id = 5, Nama = "BCAA Energy Drink", Emoji = "🧃", Harga = 25000, Stok = 0 });
+        try
+        {
+            _allProduk = DatabaseHelper.GetAllProduk(activeOnly: true);
+            ApplyFilter();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error loading products: {ex.Message}");
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        DisplayedProdukList.Clear();
+        var query = _allProduk.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(_selectedCategory) && _selectedCategory != "Semua")
+        {
+            query = query.Where(p => string.Equals(p.Kategori, _selectedCategory, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(_searchQuery))
+        {
+            query = query.Where(p => p.Nama.Contains(_searchQuery, StringComparison.OrdinalIgnoreCase));
+        }
+
+        foreach (var p in query)
+        {
+            DisplayedProdukList.Add(p);
+        }
+    }
+
+    private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        _searchQuery = TxtSearchProduk.Text?.Trim() ?? "";
+        ApplyFilter();
+    }
+
+    private void OnCategoryClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is string category)
+        {
+            _selectedCategory = category;
+
+            // Reset tab button colors
+            BtnCatAll.Background = SolidColorBrush.Parse("#F1F5F9");
+            BtnCatAll.Foreground = SolidColorBrush.Parse("#475569");
+            BtnCatMember.Background = SolidColorBrush.Parse("#F1F5F9");
+            BtnCatMember.Foreground = SolidColorBrush.Parse("#475569");
+            BtnCatSuplemen.Background = SolidColorBrush.Parse("#F1F5F9");
+            BtnCatSuplemen.Foreground = SolidColorBrush.Parse("#475569");
+            BtnCatMinuman.Background = SolidColorBrush.Parse("#F1F5F9");
+            BtnCatMinuman.Foreground = SolidColorBrush.Parse("#475569");
+            BtnCatAksesoris.Background = SolidColorBrush.Parse("#F1F5F9");
+            BtnCatAksesoris.Foreground = SolidColorBrush.Parse("#475569");
+
+            btn.Background = SolidColorBrush.Parse("#111827");
+            btn.Foreground = SolidColorBrush.Parse("#FFFFFF");
+
+            ApplyFilter();
+        }
     }
     #endregion
 
-    #region Event Handlers - Keranjang
+    #region Cart Operations
     private void OnAddProdukClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button && button.Tag is int produkId)
         {
-            var produk = ListProduk.FirstOrDefault(p => p.Id == produkId);
+            var produk = _allProduk.FirstOrDefault(p => p.Id == produkId);
             if (produk == null || produk.Stok <= 0) return;
 
             produk.Stok--;
@@ -95,6 +161,50 @@ public partial class KasirView : UserControl
         }
     }
 
+    private void OnIncreaseCartItemClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is int produkId)
+        {
+            var produk = _allProduk.FirstOrDefault(p => p.Id == produkId);
+            if (produk == null || produk.Stok <= 0) return;
+
+            produk.Stok--;
+            var cartItem = CartItems.FirstOrDefault(c => c.ProdukId == produkId);
+            if (cartItem != null)
+            {
+                cartItem.Quantity++;
+            }
+
+            UpdateCartSummary();
+        }
+    }
+
+    private void OnDecreaseCartItemClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is int produkId)
+        {
+            var cartItem = CartItems.FirstOrDefault(c => c.ProdukId == produkId);
+            if (cartItem == null) return;
+
+            var produk = _allProduk.FirstOrDefault(p => p.Id == produkId);
+            if (produk != null)
+            {
+                produk.Stok++;
+            }
+
+            if (cartItem.Quantity > 1)
+            {
+                cartItem.Quantity--;
+            }
+            else
+            {
+                CartItems.Remove(cartItem);
+            }
+
+            UpdateCartSummary();
+        }
+    }
+
     private void OnRemoveCartItemClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button && button.Tag is int produkId)
@@ -102,7 +212,7 @@ public partial class KasirView : UserControl
             var cartItem = CartItems.FirstOrDefault(c => c.ProdukId == produkId);
             if (cartItem == null) return;
 
-            var produk = ListProduk.FirstOrDefault(p => p.Id == produkId);
+            var produk = _allProduk.FirstOrDefault(p => p.Id == produkId);
             if (produk != null)
             {
                 produk.Stok += cartItem.Quantity;
@@ -117,7 +227,7 @@ public partial class KasirView : UserControl
     {
         foreach (var item in CartItems)
         {
-            var produk = ListProduk.FirstOrDefault(p => p.Id == item.ProdukId);
+            var produk = _allProduk.FirstOrDefault(p => p.Id == item.ProdukId);
             if (produk != null)
             {
                 produk.Stok += item.Quantity;
@@ -132,70 +242,138 @@ public partial class KasirView : UserControl
     {
         _totalHarga = CartItems.Sum(x => x.Subtotal);
         TotalText.Text = $"Rp {_totalHarga:N0}";
-        CartTitle.Text = $"🛒 Keranjang ({CartItems.Sum(x => x.Quantity)})";
+        int totalQty = CartItems.Sum(x => x.Quantity);
+        CartTitle.Text = $"Keranjang ({totalQty})";
         BayarButton.IsEnabled = CartItems.Count > 0;
     }
     #endregion
 
-    #region Event Handlers - Panel Pembayaran
+    #region Payment Operations
     private void OnBayarClick(object? sender, RoutedEventArgs e)
     {
         PaymentTotalText.Text = $"Rp {_totalHarga:N0}";
         BayarInput.Text = string.Empty;
-        KembalianText.Text = "-";
+        KembalianText.Text = "Rp 0";
+        KembalianBorder.IsVisible = true;
+        KurangBorder.IsVisible = false;
         ProsesPaymentButton.IsEnabled = false;
 
-        PosPanel.IsVisible = false;
-        PaymentPanel.IsVisible = true;
+        PaymentOverlay.IsVisible = true;
+    }
+
+    private void OnQuickCashClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is string tag)
+        {
+            if (tag == "PAS")
+            {
+                BayarInput.Text = _totalHarga.ToString("F0");
+            }
+            else if (decimal.TryParse(tag, out decimal quickVal))
+            {
+                BayarInput.Text = quickVal.ToString("F0");
+            }
+        }
     }
 
     private void OnBayarTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (decimal.TryParse(BayarInput.Text, out decimal inputBayar))
+        string raw = BayarInput.Text?.Trim().Replace(".", "").Replace(",", "") ?? "";
+        if (decimal.TryParse(raw, out decimal inputBayar))
         {
             _jumlahBayar = inputBayar;
-            decimal kembalian = _jumlahBayar - _totalHarga;
+            decimal selisih = _jumlahBayar - _totalHarga;
 
-            if (kembalian >= 0)
+            if (selisih >= 0)
             {
-                KembalianText.Text = $"Rp {kembalian:N0}";
+                KembalianText.Text = $"Rp {selisih:N0}";
+                KembalianBorder.IsVisible = true;
+                KurangBorder.IsVisible = false;
                 ProsesPaymentButton.IsEnabled = true;
             }
             else
             {
-                KembalianText.Text = "Uang kurang";
+                KurangText.Text = $"Uang kurang Rp {Math.Abs(selisih):N0}";
+                KembalianBorder.IsVisible = false;
+                KurangBorder.IsVisible = true;
                 ProsesPaymentButton.IsEnabled = false;
             }
         }
         else
         {
             _jumlahBayar = 0;
-            KembalianText.Text = "-";
+            KembalianText.Text = "Rp 0";
+            KembalianBorder.IsVisible = true;
+            KurangBorder.IsVisible = false;
             ProsesPaymentButton.IsEnabled = false;
         }
     }
 
     private void OnBatalPaymentClick(object? sender, RoutedEventArgs e)
     {
-        PaymentPanel.IsVisible = false;
-        PosPanel.IsVisible = true;
+        PaymentOverlay.IsVisible = false;
     }
 
     private void OnProsesPaymentClick(object? sender, RoutedEventArgs e)
     {
+        if (CartItems.Count == 0 || _jumlahBayar < _totalHarga) return;
+
         decimal kembalian = _jumlahBayar - _totalHarga;
 
-        ReceiptKodeText.Text = $"No. Transaksi: TRX-{DateTime.Now:yyyyMMddHHmmss}";
-        ReceiptDateText.Text = $"Tanggal: {DateTime.Now:dd MMM yyyy HH:mm}";
-        ReceiptKasirText.Text = $"Kasir: {UserNameText.Text?.Replace("Halo, ", "") ?? "Kasir"}";
+        try
+        {
+            // 1. Simpan ke database
+            var details = CartItems.Select(item => new DetailTransaksi
+            {
+                ProdukId = item.ProdukId,
+                NamaProduk = item.NamaProduk,
+                HargaSatuan = item.Harga,
+                Qty = item.Quantity,
+                Subtotal = item.Subtotal
+            }).ToList();
 
-        ReceiptList.ItemsSource = new ObservableCollection<CartItem>(CartItems);
-        ReceiptTotalText.Text = $"Rp {_totalHarga:N0}";
-        ReceiptBayarText.Text = $"Rp {_jumlahBayar:N0}";
-        ReceiptKembalianText.Text = $"Rp {kembalian:N0}";
+            string kodeTrx = DatabaseHelper.CreateTransaksi(_currentUser.Id, _totalHarga, _jumlahBayar, kembalian, details);
 
-        PaymentPanel.IsVisible = false;
-        ReceiptPanel.IsVisible = true;
+            // 2. Catat log aktivitas kasir
+            DatabaseHelper.AddLog(_currentUser.Id, "Transaksi Baru", $"Membuat transaksi {kodeTrx} senilai Rp {_totalHarga:N0}");
+
+            // 3. Render Struk
+            ReceiptKodeText.Text = kodeTrx;
+            ReceiptDateText.Text = DateTime.Now.ToString("dd MMM yyyy HH:mm");
+            ReceiptKasirText.Text = _currentUser.NamaLengkap;
+
+            ReceiptItemsControl.ItemsSource = new ObservableCollection<CartItem>(CartItems.Select(c => new CartItem
+            {
+                NamaProduk = c.NamaProduk,
+                Quantity = c.Quantity,
+                Harga = c.Harga
+            }));
+
+            ReceiptTotalText.Text = $"Rp {_totalHarga:N0}";
+            ReceiptBayarText.Text = $"Rp {_jumlahBayar:N0}";
+            ReceiptKembalianText.Text = $"Rp {kembalian:N0}";
+
+            // 4. Tutup payment overlay, buka receipt overlay
+            PaymentOverlay.IsVisible = false;
+            ReceiptOverlay.IsVisible = true;
+        }
+        catch (Exception ex)
+        {
+            KurangText.Text = $"Gagal memproses transaksi: {ex.Message}";
+            KurangBorder.IsVisible = true;
+        }
+    }
+    #endregion
+
+    #region Receipt Operations
+    private void OnCetakStrukClick(object? sender, RoutedEventArgs e)
+    {
+        // Simulasi cetak struk (bisa diarahkan ke printer thermal jika tersedia)
+        if (sender is Button btn)
+        {
+            btn.Content = "Struk Dicetak ✓";
+            btn.IsEnabled = false;
+        }
     }
 
     private void OnTransaksiBaruClick(object? sender, RoutedEventArgs e)
@@ -203,13 +381,16 @@ public partial class KasirView : UserControl
         CartItems.Clear();
         UpdateCartSummary();
 
-        ReceiptPanel.IsVisible = false;
-        PosPanel.IsVisible = true;
+        ReceiptOverlay.IsVisible = false;
+
+        // Muat ulang stok produk aktual dari database
+        LoadProductsFromDatabase();
     }
+    #endregion
 
     private void OnLogoutClick(object? sender, RoutedEventArgs e)
     {
-        // Logika logout
+        DatabaseHelper.AddLog(_currentUser.Id, "Logout", "Kasir logout dari sistem");
+        MainWindow.Instance?.ShowLogin();
     }
-    #endregion
 }

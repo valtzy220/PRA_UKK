@@ -5,6 +5,10 @@
       <map>
         <entry key="App.axaml" value="fitness-gym.csproj" />
         <entry key="MainWindow.axaml" value="fitness-gym.csproj" />
+        <entry key="Views/AdminView.axaml" value="fitness-gym.csproj" />
+        <entry key="Views/KasirView.axaml" value="fitness-gym.csproj" />
+        <entry key="Views/LoginView.axaml" value="fitness-gym.csproj" />
+        <entry key="Views/OwnerView.axaml" value="fitness-gym.csproj" />
       </map>
     </option>
   </component>

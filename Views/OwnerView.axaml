@@ -1,260 +1,464 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:fitness_gym.Views"
              xmlns:models="clr-namespace:fitness_gym.Models"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
              x:Class="fitness_gym.Views.OwnerView"
-             Background="#1a1a2e">
+             Background="#F8FAFC">
+  <UserControl.Styles>
+    <Style Selector="Button.tab">
+      <Setter Property="Background" Value="#F1F5F9"/>
+      <Setter Property="Foreground" Value="#475569"/>
+      <Setter Property="Padding" Value="16,10"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#E2E8F0"/>
+    </Style>
+    <Style Selector="Button.activeTab">
+      <Setter Property="Background" Value="#111827"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.activeTab:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1F2937"/>
+    </Style>
+
+    <Style Selector="Button.btnPrimary">
+      <Setter Property="Background" Value="#111827"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.btnSecondary">
+      <Setter Property="Background" Value="#F1F5F9"/>
+      <Setter Property="Foreground" Value="#334155"/>
+      <Setter Property="BorderBrush" Value="#CBD5E1"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="12,7"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.btnDanger">
+      <Setter Property="Background" Value="#FEF2F2"/>
+      <Setter Property="Foreground" Value="#DC2626"/>
+      <Setter Property="BorderBrush" Value="#FECACA"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.btnAction">
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="#334155"/>
+      <Setter Property="BorderBrush" Value="#CBD5E1"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Border.tableHeader">
+      <Setter Property="Background" Value="#F8FAFC"/>
+      <Setter Property="BorderBrush" Value="#E2E8F0"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="Padding" Value="16,12"/>
+    </Style>
+    <Style Selector="Border.tableRow">
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#F1F5F9"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="Padding" Value="16,12"/>
+    </Style>
+    <Style Selector="Border.tableRow:pointerover">
+      <Setter Property="Background" Value="#F8FAFC"/>
+    </Style>
+  </UserControl.Styles>
+
   <Grid RowDefinitions="Auto, Auto, *">
     
     <!-- Header -->
-    <Border Grid.Row="0" Background="#16213e" Padding="20,15">
+    <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
       <Grid ColumnDefinitions="Auto, *, Auto">
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
-          <TextBlock Text="🏋️" FontSize="24" VerticalAlignment="Center" />
-          <TextBlock Text="LONTAR GYM" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-          <Border Background="#e94560" CornerRadius="4" Padding="5,2" Margin="10,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="Dashboard Owner" FontSize="12" FontWeight="Bold" Foreground="White" />
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Width="36" Height="36" Background="#111827" CornerRadius="8">
+            <PathIcon Data="{StaticResource IconDumbbell}" Width="20" Height="20" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="LONTAR GYM" FontSize="18" FontWeight="Bold" Foreground="#111827" VerticalAlignment="Center"/>
+          <Border Background="#F1F5F9" CornerRadius="6" Padding="8,3" VerticalAlignment="Center" Margin="5,0,0,0">
+            <TextBlock Text="DASHBOARD OWNER" FontSize="11" FontWeight="Bold" Foreground="#475569"/>
           </Border>
         </StackPanel>
         
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="15" VerticalAlignment="Center">
-          <TextBlock x:Name="UserNameTextBlock" Text="Halo, Owner" Foreground="White" VerticalAlignment="Center" FontSize="14" />
-          <Button Content="Logout" Background="#e94560" Foreground="White" FontWeight="Bold" Click="LogoutButton_Click" CornerRadius="4" Padding="15,8" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Border Width="30" Height="30" Background="#F1F5F9" CornerRadius="15">
+              <PathIcon Data="{StaticResource IconUser}" Width="15" Height="15" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock x:Name="UserNameTextBlock" Text="Halo, Owner" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+          </StackPanel>
+          <Button Classes="btnDanger" Click="LogoutButton_Click">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconLogout}" Width="14" Height="14" Foreground="#DC2626"/>
+              <TextBlock Text="Logout" FontSize="13" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
     
-    <!-- Tabs Navigation -->
-    <Grid Grid.Row="1" ColumnDefinitions="*, *, *" Margin="20,20,20,0" Height="45">
-      <Button x:Name="TabProdukButton" Grid.Column="0" Content="📦 Data Produk" 
-              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" 
-              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-              Background="#162447" Foreground="White" FontSize="16" FontWeight="SemiBold"
-              CornerRadius="8,0,0,0" Click="TabProdukButton_Click" />
-              
-      <Button x:Name="TabLaporanButton" Grid.Column="1" Content="📊 Laporan Transaksi" 
-              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" 
-              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-              Background="#162447" Foreground="White" FontSize="16" FontWeight="SemiBold"
-              CornerRadius="0" Click="TabLaporanButton_Click" />
-              
-      <Button x:Name="TabLogButton" Grid.Column="2" Content="📋 Log Aktivitas" 
-              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" 
-              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-              Background="#162447" Foreground="White" FontSize="16" FontWeight="SemiBold"
-              CornerRadius="0,8,0,0" Click="TabLogButton_Click" />
-    </Grid>
+    <!-- Navigation Tabs -->
+    <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,10">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Button x:Name="TabProdukButton" Classes="tab activeTab" Click="TabProdukButton_Click">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconBox}" Width="16" Height="16"/>
+            <TextBlock Text="Data Produk"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="TabLaporanButton" Classes="tab" Click="TabLaporanButton_Click">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconChart}" Width="16" Height="16"/>
+            <TextBlock Text="Laporan Transaksi"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="TabLogButton" Classes="tab" Click="TabLogButton_Click">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconReceipt}" Width="16" Height="16"/>
+            <TextBlock Text="Log Aktivitas"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
 
-    <!-- Content Area -->
-    <Border Grid.Row="2" Background="#0f3460" Margin="20,0,20,20" CornerRadius="0,0,8,8" Padding="20">
-      <Grid>
-        
-        <!-- ==================== TAB 1: DATA PRODUK ==================== -->
-        <Grid x:Name="ProdukPanel" IsVisible="True" RowDefinitions="Auto, *">
-          <TextBlock Grid.Row="0" Text="Daftar Semua Produk" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,15"/>
-          
-          <Border Grid.Row="1" Background="#162447" CornerRadius="8" Padding="15">
-            <Grid RowDefinitions="Auto, *">
-              <!-- Header Row -->
-              <Grid Grid.Row="0" ColumnDefinitions="60, 2*, *, *, *" Margin="0,0,0,10">
-                <TextBlock Grid.Column="0" Text="Emoji" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="1" Text="Nama Produk" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="2" Text="Harga" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="3" Text="Stok" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="4" Text="Status" Foreground="#7b8fa8" FontWeight="Bold" />
+    <!-- Main Content Area -->
+    <Grid Grid.Row="2" Margin="20">
+      
+      <!-- ==================== TAB 1: DATA PRODUK ==================== -->
+      <Grid x:Name="ProdukPanel" IsVisible="True" RowDefinitions="Auto, *">
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Margin="0,0,0,16">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <TextBlock Text="Pengecekan Data Produk" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
+            
+            <TextBox x:Name="TxtSearchOwnerProduk" Grid.Column="1" Margin="24,0,14,0" 
+                     PlaceholderText="Cari produk berdasarkan nama..." 
+                     Height="38" CornerRadius="8" TextChanged="OnOwnerSearchProdukChanged"/>
+
+            <ComboBox x:Name="CboOwnerFilterKategori" Grid.Column="2" Width="150" Margin="0,0,10,0" Height="38" SelectionChanged="OnOwnerFilterKategoriChanged">
+              <ComboBoxItem Content="Semua Kategori" IsSelected="True"/>
+              <ComboBoxItem Content="Membership"/>
+              <ComboBoxItem Content="Suplemen"/>
+              <ComboBoxItem Content="Minuman"/>
+              <ComboBoxItem Content="Aksesoris"/>
+            </ComboBox>
+
+            <Button Grid.Column="3" Classes="btnSecondary" Height="38" Click="RefreshOwnerProduk_Click">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconRefresh}" Width="14" Height="14" Foreground="#334155"/>
+                <TextBlock Text="Refresh"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- Product Table -->
+        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+          <Grid RowDefinitions="Auto, *">
+            <Border Grid.Row="0" Classes="tableHeader">
+              <Grid ColumnDefinitions="*,160,160,140,140">
+                <TextBlock Grid.Column="0" Text="Nama Produk" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="1" Text="Kategori" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="2" Text="Harga" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="3" Text="Stok" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="4" Text="Status" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
               </Grid>
-              <Rectangle Grid.Row="0" Fill="#2a3c5a" Height="1" VerticalAlignment="Bottom" Margin="0,0,0,5" />
-              
-              <!-- Data List -->
-              <ScrollViewer Grid.Row="1">
-                <ItemsControl x:Name="ProdukItemsControl">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:Produk">
-                      <Border Padding="0,12" BorderBrush="#2a3c5a" BorderThickness="0,0,0,1">
-                        <Grid ColumnDefinitions="60, 2*, *, *, *">
-                          <TextBlock Grid.Column="0" Text="{Binding Emoji}" FontSize="20" VerticalAlignment="Center" 
-                                     Opacity="{Binding IsActive, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          <TextBlock Grid.Column="1" Text="{Binding Nama}" Foreground="White" VerticalAlignment="Center" 
-                                     Opacity="{Binding IsActive, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          <TextBlock Grid.Column="2" Text="{Binding HargaFormatted}" Foreground="White" VerticalAlignment="Center" 
-                                     Opacity="{Binding IsActive, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          <TextBlock Grid.Column="3" Text="{Binding StokText}" Foreground="White" VerticalAlignment="Center" 
-                                     Opacity="{Binding IsActive, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                          
-                          <Border Grid.Column="4" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center">
-                            <Border.Background>
-                              <SolidColorBrush Color="{Binding IsActive, StringFormat='#27ae60', FallbackValue='#7b8fa8'}" />
-                            </Border.Background>
-                            <TextBlock Foreground="White" FontSize="12" FontWeight="Bold" 
-                                       Text="{Binding IsActive, StringFormat='Aktif', FallbackValue='Nonaktif'}" />
-                          </Border>
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
-            </Grid>
-          </Border>
-        </Grid>
+            </Border>
+            
+            <ScrollViewer Grid.Row="1">
+              <ItemsControl x:Name="ProdukItemsControl">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:Produk">
+                    <Border Classes="tableRow">
+                      <Grid ColumnDefinitions="*,160,160,140,140">
+                        <TextBlock Grid.Column="0" Text="{Binding Nama}" Foreground="#0F172A" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        
+                        <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Kategori}" Foreground="#475569" FontSize="12" FontWeight="SemiBold"/>
+                        </Border>
+
+                        <TextBlock Grid.Column="2" Text="{Binding HargaFormatted}" Foreground="#0F172A" FontWeight="Bold" VerticalAlignment="Center"/>
+                        
+                        <TextBlock Grid.Column="3" Text="{Binding StokText}" Foreground="#334155" VerticalAlignment="Center"/>
+                        
+                        <Border Grid.Column="4" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <Border.Background>
+                            <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusBgConverter.Instance}}"/>
+                          </Border.Background>
+                          <TextBlock Text="{Binding IsActive, StringFormat='Aktif', FallbackValue='Nonaktif'}" FontWeight="Bold" FontSize="11">
+                            <TextBlock.Foreground>
+                              <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusFgConverter.Instance}}"/>
+                            </TextBlock.Foreground>
+                          </TextBlock>
+                        </Border>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+      
+      <!-- ==================== TAB 2: LAPORAN TRANSAKSI ==================== -->
+      <Grid x:Name="LaporanPanel" IsVisible="False" RowDefinitions="Auto, Auto, *">
         
-        <!-- ==================== TAB 2: LAPORAN TRANSAKSI ==================== -->
-        <Grid x:Name="LaporanPanel" IsVisible="False" RowDefinitions="Auto, Auto, *, Auto">
-          
-          <!-- Filter Bar -->
-          <Border Grid.Row="0" Background="#162447" CornerRadius="8" Padding="15" Margin="0,0,0,15">
-            <StackPanel Orientation="Horizontal" Spacing="15" VerticalAlignment="Center">
-              <TextBlock Text="Dari Tanggal:" Foreground="White" VerticalAlignment="Center" />
-              <DatePicker x:Name="FromDatePicker" Width="200" />
-              
-              <TextBlock Text="Sampai Tanggal:" Foreground="White" VerticalAlignment="Center" Margin="10,0,0,0" />
-              <DatePicker x:Name="ToDatePicker" Width="200" />
-              
-              <Button Content="🔍 Filter" Background="#e94560" Foreground="White" Click="FilterButton_Click" CornerRadius="4" Padding="15,6" Margin="10,0,0,0" />
-              <Button Content="↻ Reset" Background="Transparent" BorderBrush="#e94560" BorderThickness="1" Foreground="White" Click="ResetButton_Click" CornerRadius="4" Padding="15,6" />
+        <!-- Filter Bar -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <TextBlock Text="Dari Tanggal:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center"/>
+              <DatePicker x:Name="FromDatePicker" Width="180"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="20,0,0,0">
+              <TextBlock Text="Sampai Tanggal:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center"/>
+              <DatePicker x:Name="ToDatePicker" Width="180"/>
+            </StackPanel>
+
+            <Button Grid.Column="2" Classes="btnPrimary" Click="FilterButton_Click" Margin="20,0,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconFilter}" Width="14" Height="14" Foreground="#FFFFFF"/>
+                <TextBlock Text="Filter"/>
+              </StackPanel>
+            </Button>
+
+            <Button Grid.Column="3" Classes="btnSecondary" Click="ResetButton_Click" Margin="10,0,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconRefresh}" Width="14" Height="14" Foreground="#334155"/>
+                <TextBlock Text="Reset"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+        
+        <!-- Metric Summary Cards -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, *, *" Margin="0,0,0,16">
+          <!-- Total Transaksi -->
+          <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,8,0">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Total Transaksi" Foreground="#64748B" FontSize="13" FontWeight="SemiBold"/>
+              <TextBlock x:Name="TotalTransaksiText" Text="0" Foreground="#0F172A" FontSize="26" FontWeight="Bold"/>
             </StackPanel>
           </Border>
           
-          <!-- Summary Cards -->
-          <Grid Grid.Row="1" ColumnDefinitions="*, *, *" Margin="0,0,0,15">
-            <Border Grid.Column="0" Background="#162447" CornerRadius="8" Padding="20" Margin="0,0,10,0">
-              <StackPanel>
-                <TextBlock Text="Total Transaksi" Foreground="#7b8fa8" FontSize="14" FontWeight="SemiBold" />
-                <TextBlock x:Name="TotalTransaksiText" Text="0" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,5,0,0" />
-              </StackPanel>
-            </Border>
-            
-            <Border Grid.Column="1" Background="#162447" CornerRadius="8" Padding="20" Margin="10,0,10,0">
-              <StackPanel>
-                <TextBlock Text="Total Pendapatan" Foreground="#7b8fa8" FontSize="14" FontWeight="SemiBold" />
-                <TextBlock x:Name="TotalPendapatanText" Text="Rp0" Foreground="#27ae60" FontSize="28" FontWeight="Bold" Margin="0,5,0,0" />
-              </StackPanel>
-            </Border>
-            
-            <Border Grid.Column="2" Background="#162447" CornerRadius="8" Padding="20" Margin="10,0,0,0">
-              <StackPanel>
-                <TextBlock Text="Rata-rata per Transaksi" Foreground="#7b8fa8" FontSize="14" FontWeight="SemiBold" />
-                <TextBlock x:Name="RataRataText" Text="Rp0" Foreground="#e94560" FontSize="28" FontWeight="Bold" Margin="0,5,0,0" />
-              </StackPanel>
-            </Border>
-          </Grid>
-          
-          <!-- Transaction List -->
-          <Border Grid.Row="2" Background="#162447" CornerRadius="8" Padding="15">
-            <Grid RowDefinitions="Auto, *">
-              <!-- Header -->
-              <Grid Grid.Row="0" ColumnDefinitions="1.5*, 1.5*, 2*, *, *, *" Margin="0,0,0,10">
-                <TextBlock Grid.Column="0" Text="Kode Transaksi" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="1" Text="Tanggal" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="2" Text="Kasir" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="3" Text="Total" Foreground="#7b8fa8" FontWeight="Bold" TextAlignment="Right" />
-                <TextBlock Grid.Column="4" Text="Bayar" Foreground="#7b8fa8" FontWeight="Bold" TextAlignment="Right" />
-                <TextBlock Grid.Column="5" Text="Kembalian" Foreground="#7b8fa8" FontWeight="Bold" TextAlignment="Right" />
-              </Grid>
-              <Rectangle Grid.Row="0" Fill="#2a3c5a" Height="1" VerticalAlignment="Bottom" Margin="0,0,0,5" />
-              
-              <!-- Data -->
-              <ScrollViewer Grid.Row="1">
-                <ItemsControl x:Name="TransaksiItemsControl">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:Transaksi">
-                      <Border Padding="5,12" BorderBrush="#2a3c5a" BorderThickness="0,0,0,1" Background="Transparent" 
-                              PointerPressed="TransaksiRow_PointerPressed" Cursor="Hand">
-                        <Grid ColumnDefinitions="1.5*, 1.5*, 2*, *, *, *">
-                          <TextBlock Grid.Column="0" Text="{Binding KodeTransaksi}" Foreground="White" VerticalAlignment="Center" FontWeight="SemiBold" />
-                          <TextBlock Grid.Column="1" Text="{Binding TanggalFormatted}" Foreground="#7b8fa8" VerticalAlignment="Center" />
-                          <TextBlock Grid.Column="2" Text="{Binding NamaKasir}" Foreground="White" VerticalAlignment="Center" />
-                          <TextBlock Grid.Column="3" Text="{Binding TotalFormatted}" Foreground="#27ae60" FontWeight="Bold" VerticalAlignment="Center" TextAlignment="Right" />
-                          <TextBlock Grid.Column="4" Text="{Binding BayarFormatted}" Foreground="White" VerticalAlignment="Center" TextAlignment="Right" />
-                          <TextBlock Grid.Column="5" Text="{Binding KembalianFormatted}" Foreground="#7b8fa8" VerticalAlignment="Center" TextAlignment="Right" />
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
-            </Grid>
+          <!-- Total Pendapatan -->
+          <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="18" Margin="4,0,4,0">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Total Pendapatan" Foreground="#64748B" FontSize="13" FontWeight="SemiBold"/>
+              <TextBlock x:Name="TotalPendapatanText" Text="Rp 0" Foreground="#16A34A" FontSize="26" FontWeight="Bold"/>
+            </StackPanel>
           </Border>
           
-          <!-- Transaction Detail Panel -->
-          <Border x:Name="DetailPanel" Grid.Row="3" Background="#1a1a2e" CornerRadius="8" Padding="15" Margin="0,15,0,0" IsVisible="False">
-            <Grid RowDefinitions="Auto, *">
-              <TextBlock x:Name="SelectedTransaksiText" Grid.Row="0" Text="Detail Transaksi" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
-              
-              <Grid Grid.Row="1" RowDefinitions="Auto, *">
-                <Grid Grid.Row="0" ColumnDefinitions="3*, *, *, 1.5*" Margin="0,0,0,8">
-                  <TextBlock Grid.Column="0" Text="Nama Produk" Foreground="#7b8fa8" FontWeight="SemiBold" />
-                  <TextBlock Grid.Column="1" Text="Harga" Foreground="#7b8fa8" FontWeight="SemiBold" TextAlignment="Right" />
-                  <TextBlock Grid.Column="2" Text="Qty" Foreground="#7b8fa8" FontWeight="SemiBold" TextAlignment="Center" />
-                  <TextBlock Grid.Column="3" Text="Subtotal" Foreground="#7b8fa8" FontWeight="SemiBold" TextAlignment="Right" />
-                </Grid>
-                
-                <ItemsControl x:Name="DetailTransaksiItemsControl" Grid.Row="1">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:DetailTransaksi">
-                      <Grid ColumnDefinitions="3*, *, *, 1.5*" Margin="0,4">
-                        <TextBlock Grid.Column="0" Text="{Binding NamaProduk}" Foreground="White" />
-                        <TextBlock Grid.Column="1" Text="{Binding HargaFormatted}" Foreground="#7b8fa8" TextAlignment="Right" />
-                        <TextBlock Grid.Column="2" Text="{Binding Qty}" Foreground="White" TextAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="{Binding SubtotalFormatted}" Foreground="White" FontWeight="Bold" TextAlignment="Right" />
+          <!-- Rata-rata per Transaksi -->
+          <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="18" Margin="8,0,0,0">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Rata-rata Nilai Transaksi" Foreground="#64748B" FontSize="13" FontWeight="SemiBold"/>
+              <TextBlock x:Name="RataRataText" Text="Rp 0" Foreground="#0F172A" FontSize="26" FontWeight="Bold"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+        
+        <!-- Transaction List Table -->
+        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+          <Grid RowDefinitions="Auto, *">
+            <!-- Header -->
+            <Border Grid.Row="0" Classes="tableHeader">
+              <Grid ColumnDefinitions="160, 160, *, 140, 120, 120, 100">
+                <TextBlock Grid.Column="0" Text="Kode Transaksi" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="1" Text="Tanggal &amp; Waktu" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="2" Text="Kasir" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="3" Text="Total" Foreground="#64748B" FontWeight="Bold" FontSize="12" TextAlignment="Right"/>
+                <TextBlock Grid.Column="4" Text="Bayar" Foreground="#64748B" FontWeight="Bold" FontSize="12" TextAlignment="Right"/>
+                <TextBlock Grid.Column="5" Text="Kembalian" Foreground="#64748B" FontWeight="Bold" FontSize="12" TextAlignment="Right"/>
+                <TextBlock Grid.Column="6" Text="Aksi" Foreground="#64748B" FontWeight="Bold" FontSize="12" TextAlignment="Center"/>
+              </Grid>
+            </Border>
+            
+            <!-- Rows -->
+            <ScrollViewer Grid.Row="1">
+              <ItemsControl x:Name="TransaksiItemsControl">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:Transaksi">
+                    <Border Classes="tableRow">
+                      <Grid ColumnDefinitions="160, 160, *, 140, 120, 120, 100">
+                        <TextBlock Grid.Column="0" Text="{Binding KodeTransaksi}" Foreground="#0F172A" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding TanggalFormatted}" Foreground="#64748B" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding NamaKasir}" Foreground="#0F172A" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding TotalFormatted}" Foreground="#16A34A" FontWeight="Bold" VerticalAlignment="Center" TextAlignment="Right"/>
+                        <TextBlock Grid.Column="4" Text="{Binding BayarFormatted}" Foreground="#0F172A" VerticalAlignment="Center" TextAlignment="Right"/>
+                        <TextBlock Grid.Column="5" Text="{Binding KembalianFormatted}" Foreground="#64748B" VerticalAlignment="Center" TextAlignment="Right"/>
+                        <Button Grid.Column="6" Classes="btnAction" Content="Detail" Click="OnLihatDetailClick" HorizontalAlignment="Center"/>
                       </Grid>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </Grid>
-            </Grid>
-          </Border>
-          
-        </Grid>
-        
-        <!-- ==================== TAB 3: LOG AKTIVITAS ==================== -->
-        <Grid x:Name="LogPanel" IsVisible="False" RowDefinitions="Auto, *">
-          <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,15">
-            <TextBlock Grid.Column="0" Text="Log Aktivitas Sistem (100 Terakhir)" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="↻ Refresh Log" Background="#e94560" Foreground="White" Click="RefreshLogButton_Click" CornerRadius="4" Padding="15,6" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
           </Grid>
-          
-          <Border Grid.Row="1" Background="#162447" CornerRadius="8" Padding="15">
-            <Grid RowDefinitions="Auto, *">
-              <!-- Header -->
-              <Grid Grid.Row="0" ColumnDefinitions="1.5*, 1.5*, *, 1.5*, 3*" Margin="0,0,0,10">
-                <TextBlock Grid.Column="0" Text="Waktu" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="1" Text="Nama User" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="2" Text="Role" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="3" Text="Aksi" Foreground="#7b8fa8" FontWeight="Bold" />
-                <TextBlock Grid.Column="4" Text="Keterangan" Foreground="#7b8fa8" FontWeight="Bold" />
+        </Border>
+      </Grid>
+      
+      <!-- ==================== TAB 3: LOG AKTIVITAS ==================== -->
+      <Grid x:Name="LogPanel" IsVisible="False" RowDefinitions="Auto, *">
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Margin="0,0,0,16">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <TextBlock Text="Log Aktivitas Sistem" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
+            
+            <TextBox x:Name="TxtSearchLog" Grid.Column="1" Margin="24,0,14,0" 
+                     PlaceholderText="Cari aktivitas, user, atau aksi..." 
+                     Height="38" CornerRadius="8" TextChanged="OnSearchLogChanged"/>
+
+            <ComboBox x:Name="CboRoleLog" Grid.Column="2" Width="140" Margin="0,0,10,0" Height="38" SelectionChanged="OnRoleLogChanged">
+              <ComboBoxItem Content="Semua Role" IsSelected="True"/>
+              <ComboBoxItem Content="Kasir"/>
+              <ComboBoxItem Content="Admin"/>
+              <ComboBoxItem Content="Owner"/>
+            </ComboBox>
+
+            <Button Grid.Column="3" Classes="btnSecondary" Height="38" Click="RefreshLogButton_Click">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconRefresh}" Width="14" Height="14" Foreground="#334155"/>
+                <TextBlock Text="Refresh Log"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+        
+        <!-- Log Table -->
+        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+          <Grid RowDefinitions="Auto, *">
+            <Border Grid.Row="0" Classes="tableHeader">
+              <Grid ColumnDefinitions="160, 160, 100, 180, *">
+                <TextBlock Grid.Column="0" Text="Waktu" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="1" Text="Nama User" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="2" Text="Role" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="3" Text="Aksi" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="4" Text="Keterangan" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
               </Grid>
-              <Rectangle Grid.Row="0" Fill="#2a3c5a" Height="1" VerticalAlignment="Bottom" Margin="0,0,0,5" />
-              
-              <!-- Data List -->
-              <ScrollViewer Grid.Row="1">
-                <ItemsControl x:Name="LogItemsControl">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:LogAktivitas">
-                      <Border Padding="0,10" BorderBrush="#2a3c5a" BorderThickness="0,0,0,1">
-                        <Grid ColumnDefinitions="1.5*, 1.5*, *, 1.5*, 3*">
-                          <TextBlock Grid.Column="0" Text="{Binding WaktuFormatted}" Foreground="#7b8fa8" VerticalAlignment="Center" />
-                          <TextBlock Grid.Column="1" Text="{Binding NamaUser}" Foreground="White" VerticalAlignment="Center" FontWeight="SemiBold" />
-                          
-                          <Border Grid.Column="2" Background="#2a3c5a" CornerRadius="4" Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Role}" Foreground="White" FontSize="12" />
-                          </Border>
-                          
-                          <TextBlock Grid.Column="3" Text="{Binding Aksi}" Foreground="#e94560" VerticalAlignment="Center" FontWeight="Bold" />
-                          <TextBlock Grid.Column="4" Text="{Binding Keterangan}" Foreground="White" VerticalAlignment="Center" TextWrapping="Wrap" />
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
+            </Border>
+            
+            <ScrollViewer Grid.Row="1">
+              <ItemsControl x:Name="LogItemsControl">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:LogAktivitas">
+                    <Border Classes="tableRow">
+                      <Grid ColumnDefinitions="160, 160, 100, 180, *">
+                        <TextBlock Grid.Column="0" Text="{Binding WaktuFormatted}" Foreground="#64748B" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding NamaUser}" Foreground="#0F172A" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        
+                        <Border Grid.Column="2" Background="#F1F5F9" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Role}" Foreground="#334155" FontSize="11" FontWeight="SemiBold"/>
+                        </Border>
+                        
+                        <TextBlock Grid.Column="3" Text="{Binding Aksi}" Foreground="#0F172A" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="{Binding Keterangan}" Foreground="#334155" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+      
+    </Grid>
+
+    <!-- OVERLAY: MODAL DETAIL TRANSAKSI (Matching Figma) -->
+    <Border x:Name="DetailModalOverlay" Background="#99000000" Grid.RowSpan="3" IsVisible="False" ZIndex="150">
+      <Border Width="450" Background="#FFFFFF" CornerRadius="12" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#CBD5E1" BorderThickness="1">
+        <StackPanel Spacing="14">
+          <!-- Header -->
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock x:Name="ModalDetailKodeText" Text="Detail Transaksi: TRX-..." FontSize="18" FontWeight="Bold" Foreground="#0F172A"/>
+              <TextBlock x:Name="ModalDetailMetaText" Text="Tanggal: - | Kasir: -" FontSize="12" Foreground="#64748B"/>
+            </StackPanel>
+            <Button Grid.Column="1" Click="OnCloseDetailModal_Click" Background="Transparent" Padding="4">
+              <PathIcon Data="{StaticResource IconCross}" Width="14" Height="14" Foreground="#64748B"/>
+            </Button>
+          </Grid>
+
+          <!-- Items Table -->
+          <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12">
+            <Grid RowDefinitions="Auto,*">
+              <Grid Grid.Row="0" ColumnDefinitions="*,80,50,90" Margin="0,0,0,8">
+                <TextBlock Grid.Column="0" Text="Produk" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                <TextBlock Grid.Column="1" Text="Harga" FontSize="11" FontWeight="Bold" Foreground="#64748B" TextAlignment="Right"/>
+                <TextBlock Grid.Column="2" Text="Qty" FontSize="11" FontWeight="Bold" Foreground="#64748B" TextAlignment="Center"/>
+                <TextBlock Grid.Column="3" Text="Subtotal" FontSize="11" FontWeight="Bold" Foreground="#64748B" TextAlignment="Right"/>
+              </Grid>
+
+              <ItemsControl x:Name="ModalDetailItemsControl" Grid.Row="1">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:DetailTransaksi">
+                    <Grid ColumnDefinitions="*,80,50,90" Margin="0,4">
+                      <TextBlock Grid.Column="0" Text="{Binding NamaProduk}" FontSize="12" Foreground="#0F172A"/>
+                      <TextBlock Grid.Column="1" Text="{Binding HargaFormatted}" FontSize="12" Foreground="#64748B" TextAlignment="Right"/>
+                      <TextBlock Grid.Column="2" Text="{Binding Qty}" FontSize="12" Foreground="#0F172A" TextAlignment="Center"/>
+                      <TextBlock Grid.Column="3" Text="{Binding SubtotalFormatted}" FontSize="12" FontWeight="Bold" Foreground="#0F172A" TextAlignment="Right"/>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </Grid>
           </Border>
-        </Grid>
-        
-      </Grid>
+
+          <!-- Summary Values -->
+          <Border Background="#F1F5F9" CornerRadius="8" Padding="12">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Total Tagihan" FontSize="13" FontWeight="Bold" Foreground="#0F172A"/>
+                <TextBlock x:Name="ModalDetailTotalText" Grid.Column="1" Text="Rp 0" FontSize="15" FontWeight="Bold" Foreground="#16A34A"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Tunai Diterima" FontSize="12" Foreground="#475569"/>
+                <TextBlock x:Name="ModalDetailBayarText" Grid.Column="1" Text="Rp 0" FontSize="12" Foreground="#0F172A"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Kembalian" FontSize="12" Foreground="#475569"/>
+                <TextBlock x:Name="ModalDetailKembalianText" Grid.Column="1" Text="Rp 0" FontSize="12" FontWeight="SemiBold" Foreground="#0F172A"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- Buttons -->
+          <Grid ColumnDefinitions="*,1.2*">
+            <Button Grid.Column="0" Content="Tutup" Click="OnCloseDetailModal_Click" Margin="0,0,4,0"
+                    Height="40" CornerRadius="8" Classes="btnSecondary"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+            <Button Grid.Column="1" Click="OnCetakUlangStruk_Click" Margin="4,0,0,0"
+                    Height="40" CornerRadius="8" Classes="btnPrimary"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconPrint}" Width="14" Height="14" Foreground="#FFFFFF"/>
+                <TextBlock Text="Cetak Ulang Struk"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
     </Border>
+
   </Grid>
 </UserControl>

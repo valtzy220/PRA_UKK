@@ -52,15 +52,22 @@ namespace fitness_gym.Views
             }
             catch (System.Exception ex)
             {
-                // Menampilkan pesan jika koneksi database/MySQL bermasalah
                 ShowError($"Gagal terhubung ke Database: {ex.Message}");
+            }
+        }
+
+        private void OnInputKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
+        {
+            if (e.Key == Avalonia.Input.Key.Enter)
+            {
+                OnLoginClick(sender, new RoutedEventArgs());
             }
         }
 
         private void ShowError(string message)
         {
             ErrorText.Text = message;
-            ErrorText.IsVisible = true;
+            ErrorBorder.IsVisible = true;
         }
     }
 }

@@ -1,27 +1,56 @@
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml;
-using fitness_gym.Models;
-using fitness_gym.Data;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Data.Converters;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using fitness_gym.Data;
+using fitness_gym.Models;
 
 namespace fitness_gym.Views
 {
+    public class StatusBgConverter : IValueConverter
+    {
+        public static readonly StatusBgConverter Instance = new();
+
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            bool isActive = value is bool b && b;
+            return isActive ? Color.Parse("#DCFCE7") : Color.Parse("#FEE2E2");
+        }
+
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    public class StatusFgConverter : IValueConverter
+    {
+        public static readonly StatusFgConverter Instance = new();
+
+        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            bool isActive = value is bool b && b;
+            return isActive ? Color.Parse("#166534") : Color.Parse("#991B1B");
+        }
+
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
     public class ProdukViewModel
     {
         public Produk Original { get; set; }
         public int Id => Original.Id;
-        public string Emoji => Original.Emoji;
         public string Nama => Original.Nama;
+        public string Kategori => Original.Kategori;
         public string HargaFormatted => Original.HargaFormatted;
         public string StokText => Original.StokText;
         public bool IsActive => Original.IsActive;
         public string StatusText => IsActive ? "Aktif" : "Nonaktif";
         public string ToggleStatusText => IsActive ? "Nonaktifkan" : "Aktifkan";
-        
+
         public ProdukViewModel(Produk p) { Original = p; }
     }
 
@@ -36,101 +65,125 @@ namespace fitness_gym.Views
         public string StatusDisplay => Original.StatusDisplay;
         public string ToggleStatusText => IsActive ? "Nonaktifkan" : "Aktifkan";
         public bool CanEdit => Original.Role != "owner";
-        
+
         public UserViewModel(User u) { Original = u; }
     }
 
     public partial class AdminView : UserControl
     {
-        private User _currentUser;
+        private readonly User _currentUser;
         private int? _editingProdukId = null;
         private int? _editingUserId = null;
 
-        // Constructor utama (Parameterless untuk XAML previewer & fallback)
-        public AdminView() : this(new User { Id = 0, NamaLengkap = "Admin", Role = "admin" })
+        private List<Produk> _cachedProdukList = new();
+        private List<User> _cachedUserList = new();
+
+        public AdminView() : this(new User { Id = 0, NamaLengkap = "Administrator", Role = "admin" })
         {
         }
 
         public AdminView(User user)
         {
-            _currentUser = user ?? new User { Id = 0, NamaLengkap = "Admin", Role = "admin" };
+            _currentUser = user ?? new User { Id = 0, NamaLengkap = "Administrator", Role = "admin" };
             InitializeComponent();
 
-            var lblUserName = this.FindControl<TextBlock>("UserNameText");
-            if (lblUserName != null)
-                lblUserName.Text = $"Halo, {_currentUser.NamaLengkap}";
+            // Pindahkan inisialisasi tampilan ke event Loaded
+            this.Loaded += OnAdminViewLoaded;
+        }
+
+        private void OnAdminViewLoaded(object? sender, RoutedEventArgs e)
+        {
+            if (UserNameText != null)
+            {
+                UserNameText.Text = $"Halo, {_currentUser.NamaLengkap}";
+            }
 
             ShowProductsTab(null, null);
         }
 
-        private void InitializeComponent()
-        {
-            AvaloniaXamlLoader.Load(this);
-        }
-
+        #region Tab Switching
         private void ShowProductsTab(object? sender, RoutedEventArgs? e)
         {
-            var btnProduk = this.FindControl<Button>("BtnTabProduk");
-            var btnUser = this.FindControl<Button>("BtnTabUser");
+            if (BtnTabProduk == null || BtnTabUser == null || PanelProduk == null || PanelUser == null) return;
 
-            if (btnProduk != null && btnUser != null)
-            {
-                btnProduk.Classes.Add("activeTab");
-                btnUser.Classes.Remove("activeTab");
-            }
+            BtnTabProduk.Classes.Add("activeTab");
+            BtnTabUser.Classes.Remove("activeTab");
 
-            var panelProduk = this.FindControl<Grid>("PanelProduk");
-            var panelUser = this.FindControl<Grid>("PanelUser");
-
-            if (panelProduk != null) panelProduk.IsVisible = true;
-            if (panelUser != null) panelUser.IsVisible = false;
+            PanelProduk.IsVisible = true;
+            PanelUser.IsVisible = false;
 
             RefreshProducts(null, null);
         }
 
         private void ShowUsersTab(object? sender, RoutedEventArgs? e)
         {
-            var btnProduk = this.FindControl<Button>("BtnTabProduk");
-            var btnUser = this.FindControl<Button>("BtnTabUser");
+            if (BtnTabProduk == null || BtnTabUser == null || PanelProduk == null || PanelUser == null) return;
 
-            if (btnProduk != null && btnUser != null)
-            {
-                btnUser.Classes.Add("activeTab");
-                btnProduk.Classes.Remove("activeTab");
-            }
+            BtnTabUser.Classes.Add("activeTab");
+            BtnTabProduk.Classes.Remove("activeTab");
 
-            var panelProduk = this.FindControl<Grid>("PanelProduk");
-            var panelUser = this.FindControl<Grid>("PanelUser");
-
-            if (panelUser != null) panelUser.IsVisible = true;
-            if (panelProduk != null) panelProduk.IsVisible = false;
+            PanelUser.IsVisible = true;
+            PanelProduk.IsVisible = false;
 
             RefreshUsers(null, null);
         }
+        #endregion
 
-        // --- Produk Methods ---
-
-        private void RefreshProducts(object? sender, RoutedEventArgs? e)
+        #region Produk Management
+        public void RefreshProducts(object? sender, RoutedEventArgs? e)
         {
-            var data = DatabaseHelper.GetAllProduk(false);
-            var vmList = data.Select(p => new ProdukViewModel(p)).ToList();
-            var listControl = this.FindControl<ItemsControl>("ProductsList");
-            if (listControl != null) listControl.ItemsSource = vmList;
+            try
+            {
+                _cachedProdukList = DatabaseHelper.GetAllProduk(false);
+                ApplyProductFilter();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error refresh produk: {ex.Message}");
+            }
+        }
+
+        private void ApplyProductFilter()
+        {
+            if (ProductsList == null) return;
+
+            var query = _cachedProdukList.AsEnumerable();
+
+            string search = TxtSearchProduk?.Text?.Trim() ?? "";
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(p => p.Nama.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (CboFilterKategori?.SelectedItem is ComboBoxItem item && item.Content is string kat && kat != "Semua Kategori")
+            {
+                query = query.Where(p => string.Equals(p.Kategori, kat, StringComparison.OrdinalIgnoreCase));
+            }
+
+            ProductsList.ItemsSource = query.Select(p => new ProdukViewModel(p)).ToList();
+        }
+
+        private void OnSearchProdukChanged(object? sender, TextChangedEventArgs e)
+        {
+            ApplyProductFilter();
+        }
+
+        private void OnFilterKategoriChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            ApplyProductFilter();
         }
 
         private void OnAddProdukClick(object? sender, RoutedEventArgs e)
         {
             _editingProdukId = null;
-            SetControlText<TextBlock>("TitleProdukForm", "Tambah Produk");
-            SetControlText<TextBox>("TxtProdukNama", "");
-            SetControlText<TextBox>("TxtProdukEmoji", "📦");
-            SetControlText<TextBox>("TxtProdukHarga", "");
-            SetControlText<TextBox>("TxtProdukStok", "");
-            
-            var lblError = this.FindControl<TextBlock>("ErrorProduk");
-            if (lblError != null) lblError.IsVisible = false;
-            
-            SetControlVisibility<Border>("OverlayProduk", true);
+            TitleProdukForm.Text = "Tambah Produk Baru";
+            TxtProdukNama.Text = "";
+            TxtProdukHarga.Text = "";
+            TxtProdukStok.Text = "";
+            CboProdukKategori.SelectedIndex = 0;
+
+            ErrorProdukBorder.IsVisible = false;
+            OverlayProduk.IsVisible = true;
         }
 
         private void OnEditProdukClick(object? sender, RoutedEventArgs e)
@@ -138,16 +191,23 @@ namespace fitness_gym.Views
             if (sender is Button btn && btn.DataContext is ProdukViewModel p)
             {
                 _editingProdukId = p.Id;
-                SetControlText<TextBlock>("TitleProdukForm", "Edit Produk");
-                SetControlText<TextBox>("TxtProdukNama", p.Nama);
-                SetControlText<TextBox>("TxtProdukEmoji", p.Emoji);
-                SetControlText<TextBox>("TxtProdukHarga", p.Original.Harga.ToString());
-                SetControlText<TextBox>("TxtProdukStok", p.Original.Stok.ToString());
+                TitleProdukForm.Text = "Edit Data Produk";
+                TxtProdukNama.Text = p.Nama;
+                TxtProdukHarga.Text = p.Original.Harga.ToString("F0");
+                TxtProdukStok.Text = p.Original.Stok.ToString();
 
-                var lblError = this.FindControl<TextBlock>("ErrorProduk");
-                if (lblError != null) lblError.IsVisible = false;
+                for (int i = 0; i < CboProdukKategori.ItemCount; i++)
+                {
+                    if (CboProdukKategori.Items[i] is ComboBoxItem item &&
+                        string.Equals(item.Content?.ToString(), p.Kategori, StringComparison.OrdinalIgnoreCase))
+                    {
+                        CboProdukKategori.SelectedIndex = i;
+                        break;
+                    }
+                }
 
-                SetControlVisibility<Border>("OverlayProduk", true);
+                ErrorProdukBorder.IsVisible = false;
+                OverlayProduk.IsVisible = true;
             }
         }
 
@@ -155,45 +215,59 @@ namespace fitness_gym.Views
         {
             if (sender is Button btn && btn.DataContext is ProdukViewModel p)
             {
-                DatabaseHelper.SetProdukActive(p.Id, !p.IsActive);
-                DatabaseHelper.AddLog(_currentUser.Id, !p.IsActive ? "Aktifkan Produk" : "Nonaktifkan Produk", $"Produk: {p.Nama}");
+                bool newStatus = !p.IsActive;
+                DatabaseHelper.SetProdukActive(p.Id, newStatus);
+                DatabaseHelper.AddLog(_currentUser.Id, newStatus ? "Aktifkan Produk" : "Nonaktifkan Produk", $"Produk: {p.Nama}");
+                RefreshProducts(null, null);
+            }
+        }
+
+        private void OnHapusProdukClick(object? sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.DataContext is ProdukViewModel p)
+            {
+                bool hardDeleted = DatabaseHelper.DeleteProduk(p.Id);
+                string note = hardDeleted 
+                    ? $"Hapus permanen produk {p.Nama}" 
+                    : $"Produk {p.Nama} memiliki histori transaksi, dinonaktifkan";
+
+                DatabaseHelper.AddLog(_currentUser.Id, "Hapus Produk", note);
                 RefreshProducts(null, null);
             }
         }
 
         private void OnBatalProdukClick(object? sender, RoutedEventArgs e)
         {
-            SetControlVisibility<Border>("OverlayProduk", false);
+            OverlayProduk.IsVisible = false;
         }
 
         private void OnSimpanProdukClick(object? sender, RoutedEventArgs e)
         {
-            var tbNama = this.FindControl<TextBox>("TxtProdukNama");
-            var tbEmoji = this.FindControl<TextBox>("TxtProdukEmoji");
-            var tbHarga = this.FindControl<TextBox>("TxtProdukHarga");
-            var tbStok = this.FindControl<TextBox>("TxtProdukStok");
-            var lblError = this.FindControl<TextBlock>("ErrorProduk");
+            string nama = TxtProdukNama.Text?.Trim() ?? "";
+            string hargaStr = TxtProdukHarga.Text?.Trim().Replace(".", "").Replace(",", "") ?? "";
+            string stokStr = TxtProdukStok.Text?.Trim() ?? "";
 
-            string nama = tbNama?.Text?.Trim() ?? "";
-            string emoji = tbEmoji?.Text?.Trim() ?? "📦";
-            string hargaStr = tbHarga?.Text?.Trim() ?? "";
-            string stokStr = tbStok?.Text?.Trim() ?? "";
+            string kategori = "Membership";
+            if (CboProdukKategori.SelectedItem is ComboBoxItem item && item.Content is string kat)
+            {
+                kategori = kat;
+            }
 
             if (string.IsNullOrEmpty(nama) || string.IsNullOrEmpty(hargaStr) || string.IsNullOrEmpty(stokStr))
             {
-                ShowError(lblError, "Nama, Harga, dan Stok harus diisi!");
+                ShowProdukError("Nama, Harga, dan Stok wajib diisi!");
                 return;
             }
 
             if (!decimal.TryParse(hargaStr, out decimal harga) || harga < 0)
             {
-                ShowError(lblError, "Harga tidak valid!");
+                ShowProdukError("Format harga tidak valid!");
                 return;
             }
 
             if (!int.TryParse(stokStr, out int stok) || stok < 0)
             {
-                ShowError(lblError, "Stok tidak valid!");
+                ShowProdukError("Format stok tidak valid!");
                 return;
             }
 
@@ -201,49 +275,78 @@ namespace fitness_gym.Views
             {
                 if (_editingProdukId.HasValue)
                 {
-                    DatabaseHelper.UpdateProduk(_editingProdukId.Value, nama, emoji, harga, stok);
-                    DatabaseHelper.AddLog(_currentUser.Id, "Edit Produk", $"Produk: {nama}");
+                    DatabaseHelper.UpdateProduk(_editingProdukId.Value, nama, kategori, harga, stok);
+                    DatabaseHelper.AddLog(_currentUser.Id, "Edit Produk", $"Memperbarui produk: {nama} ({kategori})");
                 }
                 else
                 {
-                    DatabaseHelper.AddProduk(nama, emoji, harga, stok);
-                    DatabaseHelper.AddLog(_currentUser.Id, "Tambah Produk", $"Produk: {nama}");
+                    DatabaseHelper.AddProduk(nama, kategori, harga, stok);
+                    DatabaseHelper.AddLog(_currentUser.Id, "Tambah Produk", $"Menambahkan produk: {nama} ({kategori})");
                 }
 
-                SetControlVisibility<Border>("OverlayProduk", false);
+                OverlayProduk.IsVisible = false;
                 RefreshProducts(null, null);
             }
             catch (Exception ex)
             {
-                ShowError(lblError, "Error: " + ex.Message);
+                ShowProdukError($"Error database: {ex.Message}");
             }
         }
 
-        // --- User Methods ---
-
-        private void RefreshUsers(object? sender, RoutedEventArgs? e)
+        private void ShowProdukError(string msg)
         {
-            var data = DatabaseHelper.GetAllUsers();
-            var vmList = data.Select(u => new UserViewModel(u)).ToList();
-            var listControl = this.FindControl<ItemsControl>("UsersList");
-            if (listControl != null) listControl.ItemsSource = vmList;
+            ErrorProduk.Text = msg;
+            ErrorProdukBorder.IsVisible = true;
+        }
+        #endregion
+
+        #region User Management
+        public void RefreshUsers(object? sender, RoutedEventArgs? e)
+        {
+            try
+            {
+                _cachedUserList = DatabaseHelper.GetAllUsers();
+                ApplyUserFilter();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error refresh user: {ex.Message}");
+            }
+        }
+
+        private void ApplyUserFilter()
+        {
+            if (UsersList == null) return;
+
+            var query = _cachedUserList.AsEnumerable();
+
+            string search = TxtSearchUser?.Text?.Trim() ?? "";
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(u => u.Username.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                                         u.NamaLengkap.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            UsersList.ItemsSource = query.Select(u => new UserViewModel(u)).ToList();
+        }
+
+        private void OnSearchUserChanged(object? sender, TextChangedEventArgs e)
+        {
+            ApplyUserFilter();
         }
 
         private void OnAddUserClick(object? sender, RoutedEventArgs e)
         {
             _editingUserId = null;
-            SetControlText<TextBlock>("TitleUserForm", "Tambah User");
-            SetControlText<TextBox>("TxtUserUsername", "");
-            SetControlText<TextBox>("TxtUserPassword", "");
-            SetControlText<TextBox>("TxtUserNama", "");
-            
-            var cbo = this.FindControl<ComboBox>("CboUserRole");
-            if (cbo != null) cbo.SelectedIndex = 0;
+            TitleUserForm.Text = "Tambah Data User";
+            LblUserPassword.Text = "Password *";
+            TxtUserUsername.Text = "";
+            TxtUserPassword.Text = "";
+            TxtUserNama.Text = "";
+            CboUserRole.SelectedIndex = 0;
 
-            var lblError = this.FindControl<TextBlock>("ErrorUser");
-            if (lblError != null) lblError.IsVisible = false;
-            
-            SetControlVisibility<Border>("OverlayUser", true);
+            ErrorUserBorder.IsVisible = false;
+            OverlayUser.IsVisible = true;
         }
 
         private void OnEditUserClick(object? sender, RoutedEventArgs e)
@@ -251,21 +354,16 @@ namespace fitness_gym.Views
             if (sender is Button btn && btn.DataContext is UserViewModel u)
             {
                 _editingUserId = u.Id;
-                SetControlText<TextBlock>("TitleUserForm", "Edit User");
-                SetControlText<TextBox>("TxtUserUsername", u.Username);
-                SetControlText<TextBox>("TxtUserPassword", "");
-                SetControlText<TextBox>("TxtUserNama", u.NamaLengkap);
-                
-                var cboRole = this.FindControl<ComboBox>("CboUserRole");
-                if (cboRole != null)
-                {
-                    cboRole.SelectedIndex = u.Original.Role == "admin" ? 1 : 0;
-                }
+                TitleUserForm.Text = "Edit Data User";
+                LblUserPassword.Text = "Password (Kosongkan jika tidak diubah)";
+                TxtUserUsername.Text = u.Username;
+                TxtUserPassword.Text = "";
+                TxtUserNama.Text = u.NamaLengkap;
 
-                var lblError = this.FindControl<TextBlock>("ErrorUser");
-                if (lblError != null) lblError.IsVisible = false;
+                CboUserRole.SelectedIndex = u.Original.Role == "admin" ? 1 : 0;
 
-                SetControlVisibility<Border>("OverlayUser", true);
+                ErrorUserBorder.IsVisible = false;
+                OverlayUser.IsVisible = true;
             }
         }
 
@@ -273,42 +371,37 @@ namespace fitness_gym.Views
         {
             if (sender is Button btn && btn.DataContext is UserViewModel u)
             {
-                DatabaseHelper.SetUserActive(u.Id, !u.IsActive);
-                DatabaseHelper.AddLog(_currentUser.Id, !u.IsActive ? "Aktifkan User" : "Nonaktifkan User", $"User: {u.Username}");
+                bool newStatus = !u.IsActive;
+                DatabaseHelper.SetUserActive(u.Id, newStatus);
+                DatabaseHelper.AddLog(_currentUser.Id, newStatus ? "Aktifkan User" : "Nonaktifkan User", $"User: {u.Username}");
                 RefreshUsers(null, null);
             }
         }
 
         private void OnBatalUserClick(object? sender, RoutedEventArgs e)
         {
-            SetControlVisibility<Border>("OverlayUser", false);
+            OverlayUser.IsVisible = false;
         }
 
         private void OnSimpanUserClick(object? sender, RoutedEventArgs e)
         {
-            var tbUsername = this.FindControl<TextBox>("TxtUserUsername");
-            var tbPassword = this.FindControl<TextBox>("TxtUserPassword");
-            var tbNama = this.FindControl<TextBox>("TxtUserNama");
-            var cboRole = this.FindControl<ComboBox>("CboUserRole");
-            var lblError = this.FindControl<TextBlock>("ErrorUser");
+            string username = TxtUserUsername.Text?.Trim() ?? "";
+            string password = TxtUserPassword.Text ?? "";
+            string nama = TxtUserNama.Text?.Trim() ?? "";
 
-            string username = tbUsername?.Text?.Trim() ?? "";
-            string password = tbPassword?.Text ?? "";
-            string nama = tbNama?.Text?.Trim() ?? "";
-            
             string role = "kasir";
-            if (cboRole?.SelectedItem is ComboBoxItem item && item.Tag?.ToString() == "admin")
+            if (CboUserRole.SelectedItem is ComboBoxItem item && item.Tag?.ToString() == "admin")
                 role = "admin";
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(nama))
             {
-                ShowError(lblError, "Username dan Nama Lengkap harus diisi!");
+                ShowUserError("Username dan Nama Lengkap harus diisi!");
                 return;
             }
 
             if (!_editingUserId.HasValue && string.IsNullOrEmpty(password))
             {
-                ShowError(lblError, "Password harus diisi untuk user baru!");
+                ShowUserError("Password harus diisi untuk user baru!");
                 return;
             }
 
@@ -318,51 +411,34 @@ namespace fitness_gym.Views
                 {
                     string? newPass = string.IsNullOrEmpty(password) ? null : password;
                     DatabaseHelper.UpdateUser(_editingUserId.Value, username, nama, role, newPass);
-                    DatabaseHelper.AddLog(_currentUser.Id, "Edit User", $"User: {username}");
+                    DatabaseHelper.AddLog(_currentUser.Id, "Edit User", $"Memperbarui data user: {username}");
                 }
                 else
                 {
                     DatabaseHelper.AddUser(username, password, nama, role);
-                    DatabaseHelper.AddLog(_currentUser.Id, "Tambah User", $"User: {username}");
+                    DatabaseHelper.AddLog(_currentUser.Id, "Tambah User", $"Menambahkan user baru: {username} ({role})");
                 }
 
-                SetControlVisibility<Border>("OverlayUser", false);
+                OverlayUser.IsVisible = false;
                 RefreshUsers(null, null);
             }
             catch (Exception ex)
             {
-                ShowError(lblError, "Error: " + ex.Message);
+                ShowUserError($"Error database: {ex.Message}");
             }
         }
+
+        private void ShowUserError(string msg)
+        {
+            ErrorUser.Text = msg;
+            ErrorUserBorder.IsVisible = true;
+        }
+        #endregion
 
         private void OnLogoutClick(object? sender, RoutedEventArgs e)
         {
-            DatabaseHelper.AddLog(_currentUser.Id, "Logout", "Admin logout");
+            DatabaseHelper.AddLog(_currentUser.Id, "Logout", "Admin logout dari sistem");
             MainWindow.Instance?.ShowLogin();
-        }
-
-        // --- Helper Methods ---
-
-        private void ShowError(TextBlock? errorText, string message)
-        {
-            if (errorText != null)
-            {
-                errorText.Text = message;
-                errorText.IsVisible = true;
-            }
-        }
-
-        private void SetControlText<T>(string controlName, string text) where T : Control
-        {
-            var control = this.FindControl<T>(controlName);
-            if (control is TextBlock tb) tb.Text = text;
-            else if (control is TextBox txt) txt.Text = text;
-        }
-
-        private void SetControlVisibility<T>(string controlName, bool isVisible) where T : Control
-        {
-            var control = this.FindControl<T>(controlName);
-            if (control != null) control.IsVisible = isVisible;
         }
     }
 }

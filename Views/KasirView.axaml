@@ -1,65 +1,366 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="fitness_gym.Views.KasirView">
+             xmlns:models="clr-namespace:fitness_gym.Models"
+             x:Class="fitness_gym.Views.KasirView"
+             Background="#F8FAFC">
     <Grid RowDefinitions="Auto,*">
         <!-- Top Bar / Header -->
-        <Border Grid.Row="0" Background="#1E1E1E" Padding="15,10">
-            <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBlock x:Name="UserNameText" Text="Kasir: -" Foreground="White" FontSize="16" VerticalAlignment="Center"/>
-                <TextBlock x:Name="ClockText" Grid.Column="1" Text="00:00:00" Foreground="Gray" Margin="15,0" VerticalAlignment="Center"/>
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                <!-- Brand / Logo -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" Background="#111827" CornerRadius="8">
+                        <PathIcon Data="{StaticResource IconDumbbell}" Width="20" Height="20" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="LONTAR GYM" FontSize="18" FontWeight="Bold" Foreground="#111827" VerticalAlignment="Center"/>
+                    <Border Background="#F1F5F9" CornerRadius="6" Padding="8,3" VerticalAlignment="Center" Margin="5,0,0,0">
+                        <TextBlock Text="POS KASIR" FontSize="11" FontWeight="Bold" Foreground="#475569"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Real-time Clock -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <PathIcon Data="{StaticResource IconClock}" Width="15" Height="15" Foreground="#64748B"/>
+                    <TextBlock x:Name="ClockText" Text="01 Okt 2026 00:00:00" Foreground="#64748B" FontSize="13" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- User Info -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <Border Width="30" Height="30" Background="#F1F5F9" CornerRadius="15">
+                        <PathIcon Data="{StaticResource IconUser}" Width="15" Height="15" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock x:Name="UserNameText" Text="Kasir: -" Foreground="#1E293B" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Logout Button -->
+                <Button Grid.Column="4" Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="6" Padding="12,6" Click="OnLogoutClick" Cursor="Hand">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconLogout}" Width="14" Height="14" Foreground="#DC2626"/>
+                        <TextBlock Text="Keluar" Foreground="#DC2626" FontSize="13" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1">
+        <!-- Main Body -->
+        <Grid Grid.Row="1" Margin="16">
             <!-- 1. POS PANEL -->
-            <Grid x:Name="PosPanel" ColumnDefinitions="2*,1*">
-                <!-- Daftar Produk -->
-                <Border Grid.Column="0" Margin="10" Padding="10" Background="#2D2D2D" CornerRadius="8">
-                    <DockPanel>
-                        <TextBlock Text="Daftar Produk" DockPanel.Dock="Top" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
-                        <ListBox x:Name="ProdukList"/>
-                    </DockPanel>
+            <Grid x:Name="PosPanel" ColumnDefinitions="*,380" Margin="0">
+                <!-- LEFT: Katalog Produk -->
+                <Border Grid.Column="0" Margin="0,0,14,0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <Grid RowDefinitions="Auto,Auto,*">
+                        <!-- Search & Header Bar -->
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,14">
+                            <TextBlock Text="Katalog Produk" FontSize="18" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                            <TextBox x:Name="TxtSearchProduk" Grid.Column="1" Margin="20,0,0,0" 
+                                     PlaceholderText="Cari produk..." 
+                                     Height="38" CornerRadius="8" 
+                                     BorderBrush="#CBD5E1" Background="#F8FAFC"
+                                     TextChanged="OnSearchTextChanged"/>
+                        </Grid>
+
+                        <!-- Filter Kategori Tabs -->
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,16">
+                            <Button x:Name="BtnCatAll" Content="Semua" Tag="Semua" Click="OnCategoryClick" CornerRadius="6" Padding="14,6" FontWeight="SemiBold" FontSize="13" Background="#111827" Foreground="#FFFFFF"/>
+                            <Button x:Name="BtnCatMember" Content="Membership" Tag="Membership" Click="OnCategoryClick" CornerRadius="6" Padding="14,6" FontWeight="SemiBold" FontSize="13" Background="#F1F5F9" Foreground="#475569"/>
+                            <Button x:Name="BtnCatSuplemen" Content="Suplemen" Tag="Suplemen" Click="OnCategoryClick" CornerRadius="6" Padding="14,6" FontWeight="SemiBold" FontSize="13" Background="#F1F5F9" Foreground="#475569"/>
+                            <Button x:Name="BtnCatMinuman" Content="Minuman" Tag="Minuman" Click="OnCategoryClick" CornerRadius="6" Padding="14,6" FontWeight="SemiBold" FontSize="13" Background="#F1F5F9" Foreground="#475569"/>
+                            <Button x:Name="BtnCatAksesoris" Content="Aksesoris" Tag="Aksesoris" Click="OnCategoryClick" CornerRadius="6" Padding="14,6" FontWeight="SemiBold" FontSize="13" Background="#F1F5F9" Foreground="#475569"/>
+                        </StackPanel>
+
+                        <!-- Product Grid List -->
+                        <ScrollViewer Grid.Row="2">
+                            <ItemsControl x:Name="ProdukItemsControl">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:Produk">
+                                        <Border Width="220" Margin="0,0,12,12" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12">
+                                            <StackPanel Spacing="8">
+                                                <!-- Category Badge & Status -->
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <Border Background="#F1F5F9" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                                        <TextBlock Text="{Binding Kategori}" FontSize="11" FontWeight="SemiBold" Foreground="#475569"/>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" Text="{Binding StokText}" FontSize="11" FontWeight="SemiBold" Foreground="#16A34A" IsVisible="{Binding IsAvailable}"/>
+                                                    <TextBlock Grid.Column="1" Text="Habis" FontSize="11" FontWeight="Bold" Foreground="#DC2626" IsVisible="{Binding !IsAvailable}"/>
+                                                </Grid>
+
+                                                <!-- Product Name -->
+                                                <TextBlock Text="{Binding Nama}" FontSize="14" FontWeight="Bold" Foreground="#0F172A" TextWrapping="Wrap" Height="38"/>
+
+                                                <!-- Price -->
+                                                <TextBlock Text="{Binding HargaFormatted}" FontSize="15" FontWeight="Bold" Foreground="#0F172A"/>
+
+                                                <!-- Add Button -->
+                                                <Button Content="+ Tambah" Tag="{Binding Id}" Click="OnAddProdukClick" IsEnabled="{Binding IsAvailable}"
+                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                        Background="#111827" Foreground="#FFFFFF" FontWeight="SemiBold" CornerRadius="6" Height="34" Cursor="Hand"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
                 </Border>
 
-                <!-- Keranjang Belanja -->
-                <Border Grid.Column="1" Margin="0,10,10,10" Padding="10" Background="#252525" CornerRadius="8">
+                <!-- RIGHT: Keranjang / Ringkasan Pesanan -->
+                <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
                     <Grid RowDefinitions="Auto,*,Auto,Auto">
-                        <TextBlock x:Name="CartTitle" Grid.Row="0" Text="Keranjang Belanja" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
-                        <ListBox x:Name="CartList" Grid.Row="1"/>
-                        <TextBlock x:Name="TotalText" Grid.Row="2" Text="Total: Rp 0" FontSize="16" FontWeight="Bold" Margin="0,10"/>
-                        <Button x:Name="BayarButton" Grid.Row="3" Content="Bayar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                        <!-- Cart Header -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <PathIcon Data="{StaticResource IconCart}" Width="18" Height="18" Foreground="#0F172A"/>
+                                <TextBlock x:Name="CartTitle" Text="Keranjang (0)" FontSize="16" FontWeight="Bold" Foreground="#0F172A"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Click="OnKosongkanClick" Background="Transparent" Padding="6,4" Cursor="Hand">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" Foreground="#94A3B8"/>
+                                    <TextBlock Text="Kosongkan" Foreground="#94A3B8" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <!-- Cart Items List -->
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl x:Name="CartItemsControl">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:CartItem">
+                                        <Border Margin="0,0,0,8" Padding="10" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8">
+                                            <Grid RowDefinitions="Auto,Auto">
+                                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                                                    <TextBlock Text="{Binding NamaProduk}" FontWeight="SemiBold" FontSize="13" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SubtotalFormatted}" FontWeight="Bold" FontSize="13" Foreground="#0F172A"/>
+                                                </Grid>
+
+                                                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
+                                                    <!-- Quantity Stepper -->
+                                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                        <Button Content="-" Tag="{Binding ProdukId}" Click="OnDecreaseCartItemClick" 
+                                                                Width="26" Height="26" CornerRadius="4" Padding="0" 
+                                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                                Background="#E2E8F0" Foreground="#0F172A" FontWeight="Bold"/>
+                                                        <TextBlock Text="{Binding Quantity}" Width="24" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="13"/>
+                                                        <Button Content="+" Tag="{Binding ProdukId}" Click="OnIncreaseCartItemClick" 
+                                                                Width="26" Height="26" CornerRadius="4" Padding="0" 
+                                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                                Background="#E2E8F0" Foreground="#0F172A" FontWeight="Bold"/>
+                                                    </StackPanel>
+
+                                                    <!-- Remove Button -->
+                                                    <Button Grid.Column="2" Tag="{Binding ProdukId}" Click="OnRemoveCartItemClick" 
+                                                            Background="Transparent" Padding="4" Cursor="Hand">
+                                                        <PathIcon Data="{StaticResource IconCross}" Width="12" Height="12" Foreground="#EF4444"/>
+                                                    </Button>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Order Summary Bottom -->
+                        <Border Grid.Row="2" Background="#F1F5F9" CornerRadius="8" Padding="12" Margin="0,12,0,12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Total Tagihan" FontSize="14" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TotalText" Grid.Column="1" Text="Rp 0" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Checkout Button -->
+                        <Button x:Name="BayarButton" Grid.Row="3" Click="OnBayarClick" IsEnabled="False"
+                                Height="44" CornerRadius="8" Background="#111827" Foreground="#FFFFFF"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconCart}" Width="16" Height="16" Foreground="#FFFFFF"/>
+                                <TextBlock Text="Bayar Pesanan" FontSize="15" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
                 </Border>
             </Grid>
 
-            <!-- 2. PAYMENT PANEL -->
-            <Grid x:Name="PaymentPanel" IsVisible="False" ColumnDefinitions="*,*">
-                <Border Grid.Column="0" Margin="20" Padding="20" Background="#2D2D2D" CornerRadius="8">
-                    <StackPanel Spacing="15">
-                        <TextBlock Text="Pembayaran" FontSize="20" FontWeight="Bold"/>
-                        <TextBlock x:Name="PaymentTotalText" Text="Total Pembayaran: Rp 0" FontSize="16"/>
-                        <TextBox x:Name="BayarInput" PlaceholderText="Jumlah Uang Bayar"/>
-                        <TextBlock x:Name="KembalianText" Text="Kembalian: Rp 0" FontSize="16"/>
-                        <Button x:Name="ProsesPaymentButton" Content="Proses Pembayaran" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
+            <!-- 2. PAYMENT MODAL OVERLAY -->
+            <Border x:Name="PaymentOverlay" Background="#99000000" IsVisible="False" ZIndex="50">
+                <Border Width="420" Background="#FFFFFF" CornerRadius="14" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#E2E8F0" BorderThickness="1">
+                    <StackPanel Spacing="16">
+                        <!-- Modal Title -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Konfirmasi Pembayaran" FontSize="18" FontWeight="Bold" Foreground="#0F172A"/>
+                                <TextBlock Text="Metode: Pembayaran Tunai (Cash)" FontSize="12" Foreground="#64748B"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Click="OnBatalPaymentClick" Background="Transparent" Padding="4">
+                                <PathIcon Data="{StaticResource IconCross}" Width="14" Height="14" Foreground="#64748B"/>
+                            </Button>
+                        </Grid>
 
-            <!-- 3. RECEIPT PANEL -->
-            <Grid x:Name="ReceiptPanel" IsVisible="False" ColumnDefinitions="*,*">
-                <Border Grid.Column="0" Margin="20" Padding="20" Background="#2D2D2D" CornerRadius="8">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="Struk Transaksi" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="ReceiptKodeText" Text="Kode: -"/>
-                        <TextBlock x:Name="ReceiptDateText" Text="Tanggal: -"/>
-                        <TextBlock x:Name="ReceiptKasirText" Text="Kasir: -"/>
-                        <ListBox x:Name="ReceiptList" Height="150"/>
-                        <TextBlock x:Name="ReceiptTotalText" Text="Total: Rp 0"/>
-                        <TextBlock x:Name="ReceiptBayarText" Text="Bayar: Rp 0"/>
-                        <TextBlock x:Name="ReceiptKembalianText" Text="Kembalian: Rp 0"/>
+                        <!-- Total Tagihan Box -->
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Total yang Harus Dibayar:" FontSize="13" Foreground="#64748B"/>
+                                <TextBlock x:Name="PaymentTotalText" Text="Rp 0" FontSize="26" FontWeight="Bold" Foreground="#0F172A"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Cash Input -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Nominal Uang Diterima" FontSize="13" FontWeight="SemiBold" Foreground="#334155"/>
+                            <TextBox x:Name="BayarInput" PlaceholderText="Masukkan uang tunai..." Height="44" FontSize="18" FontWeight="Bold" 
+                                     Padding="12,8" CornerRadius="8" BorderBrush="#CBD5E1" Background="#FFFFFF"
+                                     TextChanged="OnBayarTextChanged"/>
+                        </StackPanel>
+
+                        <!-- Quick Nominal Buttons -->
+                        <Grid ColumnDefinitions="*,*,*,*" Margin="0,0,0,4">
+                            <Button Grid.Column="0" Content="Pas" Click="OnQuickCashClick" Tag="PAS" Margin="0,0,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#F1F5F9" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" CornerRadius="6"/>
+                            <Button Grid.Column="1" Content="50k" Click="OnQuickCashClick" Tag="50000" Margin="2,0,2,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#F1F5F9" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" CornerRadius="6"/>
+                            <Button Grid.Column="2" Content="100k" Click="OnQuickCashClick" Tag="100000" Margin="2,0,2,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#F1F5F9" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" CornerRadius="6"/>
+                            <Button Grid.Column="3" Content="200k" Click="OnQuickCashClick" Tag="200000" Margin="4,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="#F1F5F9" Foreground="#0F172A" FontSize="12" FontWeight="SemiBold" CornerRadius="6"/>
+                        </Grid>
+
+                        <!-- Kembalian Display Box -->
+                        <Border x:Name="KembalianBorder" Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="8" Padding="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Kembalian:" FontSize="14" FontWeight="SemiBold" Foreground="#166534" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="KembalianText" Grid.Column="1" Text="Rp 0" FontSize="18" FontWeight="Bold" Foreground="#166534"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="KurangBorder" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="8" Padding="12" IsVisible="False">
+                            <TextBlock x:Name="KurangText" Text="Uang bayar masih kurang!" FontSize="13" FontWeight="SemiBold" Foreground="#DC2626" HorizontalAlignment="Center"/>
+                        </Border>
+
+                        <!-- Actions -->
+                        <Grid ColumnDefinitions="*,1.4*">
+                            <Button Grid.Column="0" Content="Batal" Click="OnBatalPaymentClick" Margin="0,0,6,0"
+                                    Height="42" CornerRadius="8" Background="#F1F5F9" Foreground="#475569" FontWeight="SemiBold"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                            <Button x:Name="ProsesPaymentButton" Grid.Column="1" Click="OnProsesPaymentClick" IsEnabled="False" Margin="6,0,0,0"
+                                    Height="42" CornerRadius="8" Background="#111827" Foreground="#FFFFFF" FontWeight="Bold"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{StaticResource IconCheck}" Width="15" Height="15" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Bayar &amp; Cetak"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
                     </StackPanel>
                 </Border>
-            </Grid>
+            </Border>
+
+            <!-- 3. STRUK TRANSAKSI MODAL OVERLAY -->
+            <Border x:Name="ReceiptOverlay" Background="#99000000" IsVisible="False" ZIndex="60">
+                <Border Width="380" Background="#FFFFFF" CornerRadius="12" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#CBD5E1" BorderThickness="1">
+                    <StackPanel Spacing="14">
+                        <!-- Thermal Receipt Style Paper -->
+                        <Border Background="#FAFAFA" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16">
+                            <StackPanel Spacing="8">
+                                <!-- Gym Header -->
+                                <TextBlock Text="LONTAR GYM" FontSize="18" FontWeight="Bold" Foreground="#000000" HorizontalAlignment="Center"/>
+                                <TextBlock Text="PT. Jerbee Indonesia" FontSize="11" Foreground="#444444" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Jl. Sukahaji No. 45 Kota Bandung 40152" FontSize="11" Foreground="#444444" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Telp: +62 22 7323768" FontSize="11" Foreground="#444444" HorizontalAlignment="Center"/>
+
+                                <TextBlock Text="--------------------------------------------------" FontSize="11" Foreground="#999999" HorizontalAlignment="Center"/>
+
+                                <!-- Receipt Meta -->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Text="No. Transaksi" FontSize="12" Foreground="#333333"/>
+                                    <TextBlock x:Name="ReceiptKodeText" Grid.Column="1" Text="TRX-..." FontSize="12" FontWeight="SemiBold" Foreground="#000000" TextAlignment="Right"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Text="Tanggal" FontSize="12" Foreground="#333333"/>
+                                    <TextBlock x:Name="ReceiptDateText" Grid.Column="1" Text="01 Okt 2026 00:00" FontSize="12" Foreground="#333333" TextAlignment="Right"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Text="Kasir" FontSize="12" Foreground="#333333"/>
+                                    <TextBlock x:Name="ReceiptKasirText" Grid.Column="1" Text="Kasir" FontSize="12" FontWeight="SemiBold" Foreground="#000000" TextAlignment="Right"/>
+                                </Grid>
+
+                                <TextBlock Text="--------------------------------------------------" FontSize="11" Foreground="#999999" HorizontalAlignment="Center"/>
+
+                                <!-- Items List -->
+                                <ItemsControl x:Name="ReceiptItemsControl">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:CartItem">
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                <TextBlock Text="{Binding DisplayName}" FontSize="12" Foreground="#000000"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding SubtotalFormatted}" FontSize="12" FontWeight="SemiBold" Foreground="#000000"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="--------------------------------------------------" FontSize="11" Foreground="#999999" HorizontalAlignment="Center"/>
+
+                                <!-- Totals -->
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="TOTAL" FontSize="13" FontWeight="Bold" Foreground="#000000"/>
+                                    <TextBlock x:Name="ReceiptTotalText" Grid.Column="1" Text="Rp 0" FontSize="14" FontWeight="Bold" Foreground="#000000"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="TUNAI" FontSize="12" Foreground="#333333"/>
+                                    <TextBlock x:Name="ReceiptBayarText" Grid.Column="1" Text="Rp 0" FontSize="12" Foreground="#333333"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="KEMBALIAN" FontSize="12" FontWeight="SemiBold" Foreground="#000000"/>
+                                    <TextBlock x:Name="ReceiptKembalianText" Grid.Column="1" Text="Rp 0" FontSize="12" FontWeight="SemiBold" Foreground="#000000"/>
+                                </Grid>
+
+                                <TextBlock Text="--------------------------------------------------" FontSize="11" Foreground="#999999" HorizontalAlignment="Center"/>
+
+                                <!-- Thank You -->
+                                <TextBlock Text="Terima kasih atas kunjungan Anda!" FontSize="11" FontWeight="SemiBold" Foreground="#444444" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Semoga sehat &amp; bugar selalu." FontSize="10" Foreground="#666666" HorizontalAlignment="Center"/>
+
+                                <!-- Barcode Representation -->
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0" Spacing="2">
+                                    <Rectangle Width="3" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="1" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="4" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="2" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="1" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="5" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="2" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="3" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="1" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="4" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="2" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="3" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="1" Height="30" Fill="#000000"/>
+                                    <Rectangle Width="4" Height="30" Fill="#000000"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Action Buttons -->
+                        <Grid ColumnDefinitions="*,*">
+                            <Button Grid.Column="0" Click="OnCetakStrukClick" Margin="0,0,4,0"
+                                    Height="40" CornerRadius="8" Background="#F1F5F9" Foreground="#0F172A" FontWeight="SemiBold"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{StaticResource IconPrint}" Width="14" Height="14" Foreground="#0F172A"/>
+                                    <TextBlock Text="Cetak Struk"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1" Click="OnTransaksiBaruClick" Margin="4,0,0,0"
+                                    Height="40" CornerRadius="8" Background="#111827" Foreground="#FFFFFF" FontWeight="Bold"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" Foreground="#FFFFFF"/>
+                                    <TextBlock Text="Transaksi Baru"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

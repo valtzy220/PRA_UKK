@@ -4,7 +4,7 @@
         Title="Lontar Gym"
         Width="1100" Height="700"
         MinWidth="900" MinHeight="600"
-        Background="#1a1a2e"
+        Background="#F8FAFC"
         WindowStartupLocation="CenterScreen">
   <ContentControl x:Name="MainContent"/>
 </Window>
