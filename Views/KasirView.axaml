@@ -1,0 +1,197 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="clr-namespace:fitness_gym.Models"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+             x:Class="fitness_gym.Views.KasirView"
+             Background="#1a1a2e" Foreground="White"
+             FontFamily="Segoe UI, Ubuntu, sans-serif">
+
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="HeaderBrush">#16213e</SolidColorBrush>
+        <SolidColorBrush x:Key="CardBrush">#0f3460</SolidColorBrush>
+        <SolidColorBrush x:Key="CardHoverBrush">#1a5276</SolidColorBrush>
+        <SolidColorBrush x:Key="AccentBrush">#e94560</SolidColorBrush>
+        <SolidColorBrush x:Key="DarkPanelBrush">#0f0f23</SolidColorBrush>
+        <SolidColorBrush x:Key="SubtleTextBrush">#7b8fa8</SolidColorBrush>
+        <SolidColorBrush x:Key="DividerBrush">#2a2a4a</SolidColorBrush>
+        <SolidColorBrush x:Key="SuccessBrush">#27ae60</SolidColorBrush>
+        <SolidColorBrush x:Key="InputBgBrush">#162447</SolidColorBrush>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="70, *">
+        <!-- Header Bar -->
+        <Grid Grid.Row="0" Background="{DynamicResource HeaderBrush}" ColumnDefinitions="Auto, *, Auto" Padding="20,0">
+            <!-- Left: Title -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="🏋️ LONTAR GYM" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                <TextBlock Text=" | Point of Sale" FontSize="16" Foreground="{DynamicResource SubtleTextBrush}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+            </StackPanel>
+
+            <!-- Center: Welcome -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="UserNameText" Text="Halo, User" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Border Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="8,4" Margin="10,0,0,0">
+                    <TextBlock x:Name="UserRoleText" Text="Kasir" FontSize="12" Foreground="White" FontWeight="Bold"/>
+                </Border>
+            </StackPanel>
+
+            <!-- Right: Clock & Logout -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="ClockText" Text="01 Jan 2026 12:00" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                <Button Content="Logout" Background="{DynamicResource AccentBrush}" Foreground="White" CornerRadius="8" Padding="15,8" FontWeight="Bold" Click="OnLogoutClick"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main Content (Two Columns) -->
+        <Grid Grid.Row="1" ColumnDefinitions="6*, 4*" Margin="20">
+            
+            <!-- Left Column: Product Catalog -->
+            <Grid Grid.Column="0" RowDefinitions="Auto, *">
+                <TextBlock Grid.Row="0" Text="🏋️ Pilih Produk" FontSize="24" FontWeight="Bold" Margin="0,0,0,15"/>
+                
+                <ScrollViewer Grid.Row="1" Margin="0,0,10,0">
+                    <ItemsControl x:Name="ProdukList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:Produk">
+                                <Border Background="{DynamicResource CardBrush}" CornerRadius="12" Width="170" Padding="15" Margin="0,0,15,15">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Emoji}" FontSize="48" HorizontalAlignment="Center" Margin="0,10"/>
+                                        <TextBlock Text="{Binding Nama}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MinHeight="40"/>
+                                        <TextBlock Text="{Binding HargaFormatted}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                        <TextBlock Text="{Binding StokText}" Foreground="{DynamicResource SubtleTextBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,15"/>
+                                        <Button Content="+ Tambah" Tag="{Binding Id}" Click="OnAddProdukClick" IsEnabled="{Binding IsAvailable}"
+                                                Background="{DynamicResource AccentBrush}" Foreground="White" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" CornerRadius="8" Padding="0,10" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Right Column: Cart & Overlays -->
+            <Border Grid.Column="1" Background="{DynamicResource DarkPanelBrush}" CornerRadius="12" Padding="20">
+                <Grid>
+                    <!-- 1. POS Panel (Default) -->
+                    <Grid x:Name="PosPanel" RowDefinitions="Auto, *, Auto">
+                        <!-- Top -->
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,15">
+                            <TextBlock x:Name="CartTitle" Text="🛒 Keranjang (0)" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="Kosongkan" Background="Transparent" Foreground="{DynamicResource AccentBrush}" Click="OnKosongkanClick" Padding="10,5"/>
+                        </Grid>
+
+                        <!-- Center: Cart List -->
+                        <ScrollViewer Grid.Row="1" Margin="0,0,0,15">
+                            <ItemsControl x:Name="CartList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:CartItem">
+                                        <Grid ColumnDefinitions="Auto, *, Auto, Auto" Margin="0,5,0,15">
+                                            <TextBlock Grid.Column="0" Text="{Binding QtyText}" Width="35" Foreground="{DynamicResource SubtleTextBrush}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="5,0"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding SubtotalFormatted}" FontWeight="Bold" Margin="10,0" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="3" Content="✕" Background="Transparent" Foreground="{DynamicResource AccentBrush}" Tag="{Binding ProdukId}" Click="OnRemoveCartItemClick" Padding="5"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Bottom: Total & Checkout -->
+                        <StackPanel Grid.Row="2">
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,15"/>
+                            <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,20">
+                                <TextBlock Text="Total" FontSize="20" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TotalText" Text="Rp 0" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Grid.Column="1"/>
+                            </Grid>
+                            <Button x:Name="BayarButton" Content="💳 BAYAR" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="{DynamicResource SuccessBrush}" Foreground="White" FontSize="18" FontWeight="Bold" Padding="15" CornerRadius="8" Click="OnBayarClick" IsEnabled="False"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 2. Payment Panel Overlay -->
+                    <Grid x:Name="PaymentPanel" IsVisible="False" Margin="10">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="💳 Pembayaran" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+                            
+                            <TextBlock Text="Total Tagihan" FontSize="16" Foreground="{DynamicResource SubtleTextBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="PaymentTotalText" Text="Rp 0" FontSize="36" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,5,0,30"/>
+                            
+                            <TextBlock Text="Jumlah Bayar (Tunai)" FontSize="16" Margin="0,0,0,10"/>
+                            <TextBox x:Name="BayarInput" FontSize="24" Background="{DynamicResource InputBgBrush}" Foreground="White" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,20" TextChanged="OnBayarTextChanged" Watermark="Masukkan nominal..."/>
+                            
+                            <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,30">
+                                <TextBlock Text="Kembalian:" FontSize="18" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="KembalianText" Text="-" FontSize="24" FontWeight="Bold" Foreground="White" Grid.Column="1" VerticalAlignment="Center"/>
+                            </Grid>
+                            
+                            <Button x:Name="ProsesPaymentButton" Content="Proses Pembayaran" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="{DynamicResource SuccessBrush}" Foreground="White" FontSize="18" FontWeight="Bold" Padding="15" CornerRadius="8" Margin="0,0,0,15" Click="OnProsesPaymentClick" IsEnabled="False"/>
+                            <Button Content="Batal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="Transparent" Foreground="{DynamicResource SubtleTextBrush}" FontSize="16" Padding="10" Click="OnBatalPaymentClick"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 3. Receipt Panel Overlay -->
+                    <Grid x:Name="ReceiptPanel" IsVisible="False" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                            <TextBlock Text="🏋️ LONTAR GYM" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="ReceiptKodeText" Text="No. Transaksi: -" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                            <TextBlock x:Name="ReceiptDateText" Text="Tanggal: -" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="ReceiptKasirText" Text="Kasir: -" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl x:Name="ReceiptList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:CartItem">
+                                        <Grid ColumnDefinitions="2*, 1*, 2*" Margin="0,5">
+                                            <TextBlock Grid.Column="0" Text="{Binding Nama}" TextWrapping="Wrap" FontSize="14"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding QtyText}" HorizontalAlignment="Center" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding SubtotalFormatted}" HorizontalAlignment="Right" FontSize="14" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <StackPanel Grid.Row="2" Margin="0,20,0,0">
+                            <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,15"/>
+                            <Grid ColumnDefinitions="*, Auto" Margin="0,3">
+                                <TextBlock Text="Total:" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="ReceiptTotalText" Text="Rp 0" FontSize="16" FontWeight="Bold" Grid.Column="1"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*, Auto" Margin="0,3">
+                                <TextBlock Text="Tunai:" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}"/>
+                                <TextBlock x:Name="ReceiptBayarText" Text="Rp 0" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}" Grid.Column="1"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*, Auto" Margin="0,3">
+                                <TextBlock Text="Kembali:" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}"/>
+                                <TextBlock x:Name="ReceiptKembalianText" Text="Rp 0" FontSize="14" Foreground="{DynamicResource SubtleTextBrush}" Grid.Column="1"/>
+                            </Grid>
+                            
+                            <TextBlock Text="Terima Kasih Atas Kunjungan Anda" HorizontalAlignment="Center" Margin="0,25,0,25" Foreground="{DynamicResource SubtleTextBrush}" FontStyle="Italic"/>
+                            
+                            <Button Content="Transaksi Baru" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Background="{DynamicResource CardBrush}" Foreground="White" FontSize="16" Padding="15" CornerRadius="8" FontWeight="Bold" Click="OnTransaksiBaruClick"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

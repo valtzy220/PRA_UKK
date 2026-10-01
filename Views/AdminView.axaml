@@ -1,0 +1,262 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:fitness_gym.Views"
+             xmlns:models="clr-namespace:fitness_gym.Models"
+             x:Class="fitness_gym.Views.AdminView"
+             Background="#1a1a2e">
+  <UserControl.Styles>
+    <Style Selector="Button.tab">
+      <Setter Property="Background" Value="#162447"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Padding" Value="15,10"/>
+      <Setter Property="CornerRadius" Value="5"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1a5276"/>
+    </Style>
+    <Style Selector="Button.activeTab">
+      <Setter Property="Background" Value="#e94560"/>
+    </Style>
+    <Style Selector="Button.activeTab:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#e94560"/>
+    </Style>
+    <Style Selector="Button.actionBtn">
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <Style Selector="Button.greenBtn">
+      <Setter Property="Background" Value="#27ae60"/>
+    </Style>
+    <Style Selector="Button.greenBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#219653"/>
+    </Style>
+    <Style Selector="Button.redBtn">
+      <Setter Property="Background" Value="#e94560"/>
+    </Style>
+    <Style Selector="Button.redBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#c81d3b"/>
+    </Style>
+    <Style Selector="Button.blueBtn">
+      <Setter Property="Background" Value="#0f3460"/>
+    </Style>
+    <Style Selector="Button.blueBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1a5276"/>
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#162447"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#7b8fa8"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="Padding" Value="10,8"/>
+      <Setter Property="Margin" Value="0,0,0,15"/>
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="Background" Value="#162447"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#7b8fa8"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="Padding" Value="10,8"/>
+      <Setter Property="Margin" Value="0,0,0,15"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="#7b8fa8"/>
+      <Setter Property="Margin" Value="0,0,0,5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Border.tableHeader">
+      <Setter Property="Background" Value="#16213e"/>
+      <Setter Property="BorderBrush" Value="#0f3460"/>
+      <Setter Property="BorderThickness" Value="0,0,0,2"/>
+      <Setter Property="Padding" Value="15,10"/>
+    </Style>
+    <Style Selector="Border.tableRow">
+      <Setter Property="Background" Value="#0f3460"/>
+      <Setter Property="BorderBrush" Value="#1a1a2e"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+      <Setter Property="Padding" Value="15,10"/>
+    </Style>
+    <Style Selector="Border.tableRow:pointerover">
+      <Setter Property="Background" Value="#1a5276"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <!-- Header -->
+    <Border Grid.Row="0" Background="#16213e" Padding="20,15">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="15">
+          <TextBlock Text="🏋️ LONTAR GYM" FontSize="20" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+          <Border Width="2" Height="20" Background="#7b8fa8" VerticalAlignment="Center"/>
+          <TextBlock Text="Panel Admin" FontSize="18" Foreground="#7b8fa8" VerticalAlignment="Center"/>
+        </StackPanel>
+        
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="15" VerticalAlignment="Center">
+          <TextBlock x:Name="UserNameText" Text="Halo, Admin" FontSize="16" Foreground="White" VerticalAlignment="Center"/>
+          <Button Classes="actionBtn redBtn" Content="Logout" Click="OnLogoutClick"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Tabs -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="20,20,20,10">
+      <Button x:Name="BtnTabProduk" Classes="tab activeTab" Content="📦 Kelola Produk" Click="ShowProductsTab"/>
+      <Button x:Name="BtnTabUser" Classes="tab" Content="👥 Kelola User" Click="ShowUsersTab"/>
+    </StackPanel>
+
+    <!-- Main Content -->
+    <Grid Grid.Row="2" Margin="20,10,20,20">
+      
+      <!-- PANEL: KELOLA PRODUK -->
+      <Grid x:Name="PanelProduk" RowDefinitions="Auto,Auto,*" IsVisible="True">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,15">
+          <TextBlock Text="Daftar Produk" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+            <Button Classes="actionBtn blueBtn" Content="🔄 Refresh" Click="RefreshProducts"/>
+            <Button Classes="actionBtn greenBtn" Content="➕ Tambah Produk" Click="OnAddProdukClick"/>
+          </StackPanel>
+        </Grid>
+        
+        <Border Grid.Row="1" Classes="tableHeader">
+          <Grid ColumnDefinitions="60,*,120,100,100,180">
+            <TextBlock Grid.Column="0" Text="Emoji" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="1" Text="Nama Produk" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="2" Text="Harga" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="3" Text="Stok" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="4" Text="Status" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="5" Text="Aksi" Foreground="#7b8fa8" FontWeight="Bold" TextAlignment="Center"/>
+          </Grid>
+        </Border>
+        
+        <ScrollViewer Grid.Row="2">
+          <ItemsControl x:Name="ProductsList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local:ProdukViewModel">
+                <Border Classes="tableRow">
+                   <Grid ColumnDefinitions="60,*,120,100,100,180">
+                     <TextBlock Grid.Column="0" Text="{Binding Emoji}" Foreground="White" VerticalAlignment="Center" FontSize="20"/>
+                     <TextBlock Grid.Column="1" Text="{Binding Nama}" Foreground="White" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                     <TextBlock Grid.Column="2" Text="{Binding HargaFormatted}" Foreground="White" VerticalAlignment="Center"/>
+                     <TextBlock Grid.Column="3" Text="{Binding StokText}" Foreground="White" VerticalAlignment="Center"/>
+                     <TextBlock Grid.Column="4" Text="{Binding StatusText}" Foreground="White" VerticalAlignment="Center"/>
+                     <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                        <Button Classes="actionBtn blueBtn" Content="Edit" Click="OnEditProdukClick"/>
+                        <Button Classes="actionBtn" Content="{Binding ToggleStatusText}" Background="#162447" Click="OnToggleProdukStatusClick"/>
+                     </StackPanel>
+                   </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+      
+      <!-- PANEL: KELOLA USER -->
+      <Grid x:Name="PanelUser" RowDefinitions="Auto,Auto,*" IsVisible="False">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,15">
+          <TextBlock Text="Daftar User" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+            <Button Classes="actionBtn blueBtn" Content="🔄 Refresh" Click="RefreshUsers"/>
+            <Button Classes="actionBtn greenBtn" Content="➕ Tambah User" Click="OnAddUserClick"/>
+          </StackPanel>
+        </Grid>
+        
+        <Border Grid.Row="1" Classes="tableHeader">
+          <Grid ColumnDefinitions="150,*,100,100,180">
+            <TextBlock Grid.Column="0" Text="Username" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="1" Text="Nama Lengkap" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="2" Text="Role" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="3" Text="Status" Foreground="#7b8fa8" FontWeight="Bold"/>
+            <TextBlock Grid.Column="4" Text="Aksi" Foreground="#7b8fa8" FontWeight="Bold" TextAlignment="Center"/>
+          </Grid>
+        </Border>
+        
+        <ScrollViewer Grid.Row="2">
+          <ItemsControl x:Name="UsersList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local:UserViewModel">
+                <Border Classes="tableRow">
+                   <Grid ColumnDefinitions="150,*,100,100,180">
+                     <TextBlock Grid.Column="0" Text="{Binding Username}" Foreground="White" VerticalAlignment="Center"/>
+                     <TextBlock Grid.Column="1" Text="{Binding NamaLengkap}" Foreground="White" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                     <TextBlock Grid.Column="2" Text="{Binding RoleDisplay}" Foreground="White" VerticalAlignment="Center"/>
+                     <TextBlock Grid.Column="3" Text="{Binding StatusDisplay}" Foreground="White" VerticalAlignment="Center"/>
+                     <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                        <Button Classes="actionBtn blueBtn" Content="Edit" Click="OnEditUserClick" IsVisible="{Binding CanEdit}"/>
+                        <Button Classes="actionBtn" Content="{Binding ToggleStatusText}" Background="#162447" Click="OnToggleUserStatusClick" IsVisible="{Binding CanEdit}"/>
+                     </StackPanel>
+                   </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+      
+    </Grid>
+
+    <!-- OVERLAYS -->
+    <Border x:Name="OverlayProduk" Background="#AA000000" Grid.RowSpan="3" IsVisible="False" ZIndex="10">
+      <Border Background="#16213e" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30" CornerRadius="10">
+        <StackPanel>
+          <TextBlock x:Name="TitleProdukForm" Text="Tambah Produk" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,20"/>
+          
+          <TextBlock Classes="label" Text="Nama Produk *"/>
+          <TextBox x:Name="TxtProdukNama"/>
+          
+          <TextBlock Classes="label" Text="Emoji (Default 📦)"/>
+          <TextBox x:Name="TxtProdukEmoji" Text="📦"/>
+          
+          <TextBlock Classes="label" Text="Harga *"/>
+          <TextBox x:Name="TxtProdukHarga"/>
+          
+          <TextBlock Classes="label" Text="Stok *"/>
+          <TextBox x:Name="TxtProdukStok"/>
+          
+          <TextBlock x:Name="ErrorProduk" Foreground="#e94560" Margin="0,0,0,15" IsVisible="False" TextWrapping="Wrap"/>
+          
+          <Grid ColumnDefinitions="*,*">
+            <Button Grid.Column="0" Classes="actionBtn" Background="#162447" Content="Batal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,5,0" Click="OnBatalProdukClick"/>
+            <Button Grid.Column="1" Classes="actionBtn greenBtn" Content="Simpan" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="5,0,0,0" Click="OnSimpanProdukClick"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <Border x:Name="OverlayUser" Background="#AA000000" Grid.RowSpan="3" IsVisible="False" ZIndex="10">
+      <Border Background="#16213e" Width="400" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="30" CornerRadius="10">
+        <StackPanel>
+          <TextBlock x:Name="TitleUserForm" Text="Tambah User" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,20"/>
+          
+          <TextBlock Classes="label" Text="Username *"/>
+          <TextBox x:Name="TxtUserUsername"/>
+          
+          <TextBlock Classes="label" Text="Password (Kosongkan jika tidak diubah)"/>
+          <TextBox x:Name="TxtUserPassword" PasswordChar="•" Watermark="Kosongkan jika tidak diubah"/>
+          
+          <TextBlock Classes="label" Text="Nama Lengkap *"/>
+          <TextBox x:Name="TxtUserNama"/>
+          
+          <TextBlock Classes="label" Text="Role *"/>
+          <ComboBox x:Name="CboUserRole">
+            <ComboBoxItem Content="Kasir" Tag="kasir"/>
+            <ComboBoxItem Content="Admin" Tag="admin"/>
+          </ComboBox>
+          
+          <TextBlock x:Name="ErrorUser" Foreground="#e94560" Margin="0,0,0,15" IsVisible="False" TextWrapping="Wrap"/>
+          
+          <Grid ColumnDefinitions="*,*">
+            <Button Grid.Column="0" Classes="actionBtn" Background="#162447" Content="Batal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,5,0" Click="OnBatalUserClick"/>
+            <Button Grid.Column="1" Classes="actionBtn greenBtn" Content="Simpan" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="5,0,0,0" Click="OnSimpanUserClick"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+    
+  </Grid>
+</UserControl>
