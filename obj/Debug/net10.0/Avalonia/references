@@ -22,9 +22,15 @@
 /Users/opay/.nuget/packages/avalonia.win32/12.1.2/lib/net10.0/Avalonia.Win32.dll
 /Users/opay/.nuget/packages/avalonia.x11/12.1.2/lib/net10.0/Avalonia.X11.dll
 /Users/opay/.nuget/packages/avaloniaui.diagnosticssupport/2.2.3/lib/net10.0/AvaloniaUI.DiagnosticsSupport.Avalonia.dll
+/Users/opay/.nuget/packages/bouncycastle.cryptography/2.6.2/lib/net6.0/BouncyCastle.Cryptography.dll
+/Users/opay/.nuget/packages/google.protobuf/3.35.0/lib/net5.0/Google.Protobuf.dll
 /Users/opay/.nuget/packages/harfbuzzsharp/8.3.1.3/lib/net8.0/HarfBuzzSharp.dll
+/Users/opay/.nuget/packages/k4os.compression.lz4/1.3.8/lib/net6.0/K4os.Compression.LZ4.dll
+/Users/opay/.nuget/packages/k4os.compression.lz4.streams/1.3.8/lib/net6.0/K4os.Compression.LZ4.Streams.dll
+/Users/opay/.nuget/packages/k4os.hash.xxhash/1.0.8/lib/net6.0/K4os.Hash.xxHash.dll
 /Users/opay/.nuget/packages/microcom.runtime/0.11.6/lib/net8.0/MicroCom.Runtime.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/Microsoft.CSharp.dll
+/Users/opay/.nuget/packages/microsoft.data.sqlite.core/9.0.4/lib/net8.0/Microsoft.Data.Sqlite.dll
 /Users/opay/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/8.0.0/lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
 /Users/opay/.nuget/packages/microsoft.extensions.logging.abstractions/8.0.0/lib/net8.0/Microsoft.Extensions.Logging.Abstractions.dll
 /Users/opay/.nuget/packages/microsoft.io.recyclablememorystream/3.0.1/lib/net6.0/Microsoft.IO.RecyclableMemoryStream.dll
@@ -33,8 +39,12 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/Microsoft.Win32.Primitives.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/Microsoft.Win32.Registry.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/mscorlib.dll
+/Users/opay/.nuget/packages/mysql.data/26.7.0/lib/net10.0/MySql.Data.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/netstandard.dll
 /Users/opay/.nuget/packages/skiasharp/3.119.4/ref/net10.0/SkiaSharp.dll
+/Users/opay/.nuget/packages/sqlitepclraw.bundle_e_sqlite3/2.1.10/lib/netstandard2.0/SQLitePCLRaw.batteries_v2.dll
+/Users/opay/.nuget/packages/sqlitepclraw.core/2.1.10/lib/netstandard2.0/SQLitePCLRaw.core.dll
+/Users/opay/.nuget/packages/sqlitepclraw.provider.e_sqlite3/2.1.10/lib/net6.0/SQLitePCLRaw.provider.e_sqlite3.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.AppContext.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Buffers.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Collections.Concurrent.dll
@@ -48,6 +58,7 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.ComponentModel.EventBasedAsync.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.ComponentModel.Primitives.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.ComponentModel.TypeConverter.dll
+/Users/opay/.nuget/packages/system.configuration.configurationmanager/10.0.8/lib/net10.0/System.Configuration.ConfigurationManager.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Configuration.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Console.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Core.dll
@@ -57,6 +68,7 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Diagnostics.Contracts.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Diagnostics.Debug.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Diagnostics.DiagnosticSource.dll
+/Users/opay/.nuget/packages/system.diagnostics.eventlog/10.0.8/lib/net10.0/System.Diagnostics.EventLog.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Diagnostics.FileVersionInfo.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Diagnostics.Process.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Diagnostics.StackTrace.dll
@@ -155,8 +167,10 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.Cryptography.Encoding.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.Cryptography.OpenSsl.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.Cryptography.Primitives.dll
+/Users/opay/.nuget/packages/system.security.cryptography.protecteddata/10.0.8/lib/net10.0/System.Security.Cryptography.ProtectedData.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.Cryptography.X509Certificates.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.dll
+/Users/opay/.nuget/packages/system.security.permissions/10.0.8/lib/net10.0/System.Security.Permissions.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.Principal.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.Principal.Windows.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Security.SecureString.dll
@@ -185,6 +199,7 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Web.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Web.HttpUtility.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Windows.dll
+/Users/opay/.nuget/packages/system.windows.extensions/10.0.8/lib/net10.0/System.Windows.Extensions.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Xml.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Xml.Linq.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Xml.ReaderWriter.dll
@@ -196,3 +211,4 @@
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/System.Xml.XPath.XDocument.dll
 /Users/opay/.nuget/packages/tmds.dbus.protocol/0.94.1/lib/net9.0/Tmds.DBus.Protocol.dll
 /usr/local/share/dotnet/packs/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0/WindowsBase.dll
+/Users/opay/.nuget/packages/zstdsharp.port/0.8.8/lib/net9.0/ZstdSharp.dll

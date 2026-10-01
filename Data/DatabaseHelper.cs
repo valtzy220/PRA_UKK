@@ -7,8 +7,11 @@ namespace fitness_gym.Data;
 
 public static class DatabaseHelper
 {
-    // Sesuaikan Connection String dengan konfigurasi MySQL Anda
+    // String koneksi utama ke database 'lontargym'
     public static string ConnectionString = "Server=localhost;Database=lontargym;Uid=root;Pwd=;";
+
+    // String koneksi tanpa menentukan database (digunakan untuk membuat database secara otomatis)
+    private static string MasterConnectionString = "Server=localhost;Uid=root;Pwd=;";
 
     public static MySqlConnection GetConnection()
     {
@@ -19,10 +22,20 @@ public static class DatabaseHelper
 
     public static void Initialize()
     {
+        // 1. Buat database 'lontargym' terlebih dahulu jika belum ada
+        using (var masterConn = new MySqlConnection(MasterConnectionString))
+        {
+            masterConn.Open();
+            using var createDbCmd = masterConn.CreateCommand();
+            createDbCmd.CommandText = "CREATE DATABASE IF NOT EXISTS lontargym;";
+            createDbCmd.ExecuteNonQuery();
+        }
+
+        // 2. Buka koneksi ke database 'lontargym'
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
 
-        // 1. Skema Tabel (Sintaks MySQL)
+        // 3. Buat Skema Tabel & View
         cmd.CommandText = @"
             CREATE TABLE IF NOT EXISTS users (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -93,7 +106,7 @@ public static class DatabaseHelper
         ";
         cmd.ExecuteNonQuery();
 
-        // 2. Trigger Pengurangan Stok
+        // 4. Trigger Pengurangan Stok Produk
         cmd.CommandText = @"
             DROP TRIGGER IF EXISTS trg_kurangi_stok;
             CREATE TRIGGER trg_kurangi_stok
@@ -105,7 +118,7 @@ public static class DatabaseHelper
         ";
         cmd.ExecuteNonQuery();
 
-        // Seed Users
+        // 5. Seed Initial Users jika data kosong
         cmd.CommandText = "SELECT COUNT(*) FROM users";
         if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
         {
@@ -118,7 +131,7 @@ public static class DatabaseHelper
             cmd.ExecuteNonQuery();
         }
 
-        // Seed Produk
+        // 6. Seed Initial Produk jika data kosong
         cmd.CommandText = "SELECT COUNT(*) FROM produk";
         if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
         {
@@ -297,7 +310,7 @@ public static class DatabaseHelper
 
             cmd.CommandText = "SELECT kode_transaksi FROM transaksi WHERE kode_transaksi LIKE @prefix ORDER BY id DESC LIMIT 1";
             cmd.Parameters.AddWithValue("@prefix", $"TRX-{datePrefix}-%");
-            
+
             var lastCode = cmd.ExecuteScalar() as string;
             int nextNum = 1;
             if (lastCode != null)
@@ -314,7 +327,7 @@ public static class DatabaseHelper
                 INSERT INTO transaksi (kode_transaksi, kasir_id, total, bayar, kembalian) 
                 VALUES (@kode, @kasir, @total, @bayar, @kembalian); 
                 SELECT LAST_INSERT_ID();";
-            
+
             cmd.Parameters.Clear();
             cmd.Parameters.AddWithValue("@kode", newCode);
             cmd.Parameters.AddWithValue("@kasir", kasirId);

@@ -5,22 +5,62 @@ namespace fitness_gym.Models;
 
 public class CartItem : INotifyPropertyChanged
 {
-    public int ProdukId { get; set; }
-    public string Nama { get; set; } = "";
-    public string Emoji { get; set; } = "";
-    public decimal HargaSatuan { get; set; }
-
-    private int _qty;
-    public int Qty
+    private int _produkId;
+    public int ProdukId
     {
-        get => _qty;
-        set { _qty = value; OnPropertyChanged(); OnPropertyChanged(nameof(QtyText)); OnPropertyChanged(nameof(Subtotal)); OnPropertyChanged(nameof(SubtotalFormatted)); }
+        get => _produkId;
+        set { _produkId = value; OnPropertyChanged(); }
     }
 
-    public decimal Subtotal => HargaSatuan * Qty;
-    public string QtyText => $"×{Qty}";
+    private string _namaProduk = "";
+    public string NamaProduk
+    {
+        get => _namaProduk;
+        set
+        {
+            _namaProduk = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Nama));
+            OnPropertyChanged(nameof(DisplayName));
+        }
+    }
+
+    // Alias properti untuk backward compatibility binding
+    public string Nama => NamaProduk;
+
+    private decimal _harga;
+    public decimal Harga
+    {
+        get => _harga;
+        set
+        {
+            _harga = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Subtotal));
+            OnPropertyChanged(nameof(SubtotalFormatted));
+        }
+    }
+
+    private int _quantity;
+    public int Quantity
+    {
+        get => _quantity;
+        set
+        {
+            _quantity = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Subtotal));
+            OnPropertyChanged(nameof(QtyText));
+            OnPropertyChanged(nameof(SubtotalFormatted));
+            OnPropertyChanged(nameof(DisplayName));
+        }
+    }
+
+    // Computed Properties (Read-Only)
+    public decimal Subtotal => Quantity * Harga;
+    public string QtyText => $"Qty: {Quantity}";
     public string SubtotalFormatted => $"Rp {Subtotal:N0}";
-    public string DisplayName => $"{Emoji} {Nama}";
+    public string DisplayName => $"{NamaProduk} x{Quantity}";
 
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string? name = null)

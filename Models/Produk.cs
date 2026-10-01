@@ -18,9 +18,19 @@ public class Produk : INotifyPropertyChanged
     public int Stok
     {
         get => _stok;
-        set { _stok = value; OnPropertyChanged(); OnPropertyChanged(nameof(StokText)); OnPropertyChanged(nameof(IsAvailable)); }
+        set
+        {
+            if (_stok != value)
+            {
+                _stok = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StokText));
+                OnPropertyChanged(nameof(IsAvailable));
+            }
+        }
     }
 
+    // Computed Properties (Read-Only)
     public string HargaFormatted => $"Rp {Harga:N0}";
     public string StokText => $"Stok: {Stok}";
     public bool IsAvailable => Stok > 0 && IsActive;

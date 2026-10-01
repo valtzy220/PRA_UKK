@@ -2440,7 +2440,8 @@
       "Avalonia.Themes.Fluent >= 12.1.2",
       "AvaloniaUI.DiagnosticsSupport >= 2.2.3",
       "Microsoft.Data.Sqlite >= 9.0.4",
-      "MySql.Data >= 26.7.0"
+      "MySql.Data >= 26.7.0",
+      "SQLitePCLRaw.bundle_e_sqlite3 >= 2.1.10"
     ]
   },
   "packageFolders": {
@@ -2515,6 +2516,10 @@
           "MySql.Data": {
             "target": "Package",
             "version": "[26.7.0, )"
+          },
+          "SQLitePCLRaw.bundle_e_sqlite3": {
+            "target": "Package",
+            "version": "[2.1.10, )"
           }
         },
         "imports": [

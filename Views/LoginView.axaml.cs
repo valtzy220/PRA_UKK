@@ -1,58 +1,66 @@
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using fitness_gym.Data;
 using fitness_gym.Models;
 
-namespace fitness_gym.Views;
-
-public partial class LoginView : UserControl
+namespace fitness_gym.Views
 {
-    public LoginView()
+    public partial class LoginView : UserControl
     {
-        InitializeComponent();
-    }
-
-    private void Input_KeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
+        public LoginView()
         {
-            PerformLogin();
-        }
-    }
-
-    private void LoginButton_Click(object? sender, RoutedEventArgs e)
-    {
-        PerformLogin();
-    }
-
-    private void PerformLogin()
-    {
-        var username = UsernameInput.Text?.Trim() ?? string.Empty;
-        var password = PasswordInput.Text ?? string.Empty;
-
-        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
-        {
-            ShowError("Harap isi username dan password!");
-            return;
+            InitializeComponent();
         }
 
-        var user = DatabaseHelper.Authenticate(username, password);
-        
-        if (user != null)
+        private void OnLoginClick(object? sender, RoutedEventArgs e)
         {
-            DatabaseHelper.AddLog(user.Id, "Login", "User login");
-            MainWindow.Instance?.ShowDashboard(user);
-        }
-        else
-        {
-            ShowError("Username atau password salah!");
-        }
-    }
+            string username = UsernameInput.Text?.Trim() ?? string.Empty;
+            string password = PasswordInput.Text?.Trim() ?? string.Empty;
 
-    private void ShowError(string message)
-    {
-        ErrorText.Text = message;
-        ErrorText.IsVisible = true;
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                ShowError("Username dan password wajib diisi!");
+                return;
+            }
+
+            try
+            {
+                // 1. Verifikasi akun ke MySQL melalui DatabaseHelper
+                User? user = DatabaseHelper.Authenticate(username, password);
+
+                if (user != null)
+                {
+                    ErrorText.IsVisible = false;
+
+                    // 2. Catat log aktivitas login
+                    DatabaseHelper.AddLog(user.Id, "Login", $"User {user.Username} berhasil login.");
+
+                    // 3. Pindah tampilan via MainWindow Instance
+                    if (MainWindow.Instance != null)
+                    {
+                        MainWindow.Instance.ShowDashboard(user);
+                    }
+                    else
+                    {
+                        ShowError("Gagal membuka Dashboard: Main Window tidak ditemukan.");
+                    }
+                }
+                else
+                {
+                    ShowError("Username atau password Anda salah!");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                // Menampilkan pesan jika koneksi database/MySQL bermasalah
+                ShowError($"Gagal terhubung ke Database: {ex.Message}");
+            }
+        }
+
+        private void ShowError(string message)
+        {
+            ErrorText.Text = message;
+            ErrorText.IsVisible = true;
+        }
     }
 }

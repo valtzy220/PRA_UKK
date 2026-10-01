@@ -1,71 +1,30 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="fitness_gym.Views.LoginView"
-             Background="#1a1a2e">
+             x:Class="fitness_gym.Views.LoginView">
     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Border Background="#16213e"
-                CornerRadius="16"
-                Padding="40"
-                MaxWidth="380"
-                BoxShadow="0 8 32 0 #0f0f1c">
-            <StackPanel Spacing="20">
-                <TextBlock Text="🏋️ LONTAR GYM"
-                           FontSize="28"
-                           FontWeight="Bold"
-                           Foreground="#e94560"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="Sistem Manajemen Fitness Center"
-                           FontSize="14"
-                           Foreground="#8892b0"
+        <Border Width="320" Padding="25" Background="#2D2D2D" CornerRadius="10">
+            <StackPanel Spacing="15">
+                <TextBlock Text="Login Fitness Gym" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+
+                <TextBox x:Name="UsernameInput" 
+                         PlaceholderText="Username" />
+
+                <TextBox x:Name="PasswordInput" 
+                         PlaceholderText="Password" 
+                         PasswordChar="*" />
+
+                <!-- Pesan Error -->
+                <TextBlock x:Name="ErrorText" 
+                           Foreground="#FF5555" 
+                           FontSize="13" 
+                           IsVisible="False" 
                            HorizontalAlignment="Center"
-                           Margin="0,0,0,10" />
+                           TextWrapping="Wrap"/>
 
-                <TextBlock x:Name="ErrorText"
-                           Foreground="#ff4d4f"
-                           TextWrapping="Wrap"
-                           TextAlignment="Center"
-                           IsVisible="False"
-                           FontSize="14" />
-
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Username" Foreground="#ccd6f6" FontSize="14" />
-                    <TextBox x:Name="UsernameInput"
-                             Watermark="Masukkan username"
-                             Background="#0f3460"
-                             Foreground="#ccd6f6"
-                             BorderBrush="Transparent"
-                             CornerRadius="8"
-                             Padding="12,10"
-                             FontSize="14"
-                             KeyDown="Input_KeyDown" />
-                </StackPanel>
-
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Password" Foreground="#ccd6f6" FontSize="14" />
-                    <TextBox x:Name="PasswordInput"
-                             Watermark="Masukkan password"
-                             PasswordChar="•"
-                             Background="#0f3460"
-                             Foreground="#ccd6f6"
-                             BorderBrush="Transparent"
-                             CornerRadius="8"
-                             Padding="12,10"
-                             FontSize="14"
-                             KeyDown="Input_KeyDown" />
-                </StackPanel>
-
-                <Button Content="LOGIN"
-                        Click="LoginButton_Click"
-                        Background="#e94560"
-                        Foreground="White"
-                        FontWeight="Bold"
-                        FontSize="16"
-                        CornerRadius="8"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        Padding="12"
-                        Margin="0,10,0,0"
-                        Cursor="Hand" />
+                <Button Content="Login" 
+                        Click="OnLoginClick"
+                        HorizontalAlignment="Stretch" 
+                        HorizontalContentAlignment="Center"/>
             </StackPanel>
         </Border>
     </Grid>
