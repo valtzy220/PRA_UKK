@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("fitness-gym")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+978faf4103707fc3c5ae00f80a2aac7cd4ade9c7")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+35541f0f76566403cb6b82da2b624e8eaad8c1dd")]
 [assembly: System.Reflection.AssemblyProductAttribute("fitness-gym")]
 [assembly: System.Reflection.AssemblyTitleAttribute("fitness-gym")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

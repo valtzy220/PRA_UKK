@@ -4,6 +4,13 @@
              xmlns:models="clr-namespace:fitness_gym.Models"
              x:Class="fitness_gym.Views.OwnerView"
              Background="#F8FAFC">
+
+  <UserControl.Resources>
+    <!-- Value Converters (If static .Instance is not defined) -->
+    <!-- <local:StatusBgConverter x:Key="StatusBgConverter" /> -->
+    <!-- <local:StatusFgConverter x:Key="StatusFgConverter" /> -->
+  </UserControl.Resources>
+
   <UserControl.Styles>
     <Style Selector="Button.tab">
       <Setter Property="Background" Value="#F1F5F9"/>
@@ -182,7 +189,7 @@
               </Grid>
             </Border>
             
-            <ScrollViewer Grid.Row="1">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
               <ItemsControl x:Name="ProdukItemsControl">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="models:Produk">
@@ -202,7 +209,8 @@
                           <Border.Background>
                             <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusBgConverter.Instance}}"/>
                           </Border.Background>
-                          <TextBlock Text="{Binding IsActive, StringFormat='Aktif', FallbackValue='Nonaktif'}" FontWeight="Bold" FontSize="11">
+                          <!-- Cleaned up binding for status text -->
+                          <TextBlock Text="{Binding StatusLabel, FallbackValue='Aktif'}" FontWeight="Bold" FontSize="11">
                             <TextBlock.Foreground>
                               <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusFgConverter.Instance}}"/>
                             </TextBlock.Foreground>
@@ -294,7 +302,7 @@
             </Border>
             
             <!-- Rows -->
-            <ScrollViewer Grid.Row="1">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
               <ItemsControl x:Name="TransaksiItemsControl">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="models:Transaksi">
@@ -357,7 +365,7 @@
               </Grid>
             </Border>
             
-            <ScrollViewer Grid.Row="1">
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
               <ItemsControl x:Name="LogItemsControl">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="models:LogAktivitas">
@@ -384,7 +392,7 @@
       
     </Grid>
 
-    <!-- OVERLAY: MODAL DETAIL TRANSAKSI (Matching Figma) -->
+    <!-- OVERLAY: MODAL DETAIL TRANSAKSI -->
     <Border x:Name="DetailModalOverlay" Background="#99000000" Grid.RowSpan="3" IsVisible="False" ZIndex="150">
       <Border Width="450" Background="#FFFFFF" CornerRadius="12" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#CBD5E1" BorderThickness="1">
         <StackPanel Spacing="14">

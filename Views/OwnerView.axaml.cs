@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using fitness_gym.Data;
 using fitness_gym.Models;
 
@@ -279,3 +282,4 @@ public partial class OwnerView : UserControl
         MainWindow.Instance?.ShowLogin();
     }
 }
+

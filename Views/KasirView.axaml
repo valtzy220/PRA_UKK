@@ -45,7 +45,7 @@
         <!-- Main Body -->
         <Grid Grid.Row="1" Margin="16">
             <!-- 1. POS PANEL -->
-            <Grid x:Name="PosPanel" ColumnDefinitions="*,380" Margin="0">
+            <Grid x:Name="PosPanel" ColumnDefinitions="*,380">
                 <!-- LEFT: Katalog Produk -->
                 <Border Grid.Column="0" Margin="0,0,14,0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
                     <Grid RowDefinitions="Auto,Auto,*">
@@ -53,7 +53,7 @@
                         <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,14">
                             <TextBlock Text="Katalog Produk" FontSize="18" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
                             <TextBox x:Name="TxtSearchProduk" Grid.Column="1" Margin="20,0,0,0" 
-                                     PlaceholderText="Cari produk..." 
+                                     Watermark="Cari produk..." 
                                      Height="38" CornerRadius="8" 
                                      BorderBrush="#CBD5E1" Background="#F8FAFC"
                                      TextChanged="OnSearchTextChanged"/>
@@ -108,9 +108,9 @@
                     </Grid>
                 </Border>
 
-                <!-- RIGHT: Keranjang / Ringkasan Pesanan -->
+                <!-- RIGHT: Keranjang / Ringkasan Pesanan & Member Panel -->
                 <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
-                    <Grid RowDefinitions="Auto,*,Auto,Auto">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
                         <!-- Cart Header -->
                         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
                             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -125,8 +125,45 @@
                             </Button>
                         </Grid>
 
+                        <!-- Input Member & Nama Customer Section -->
+                        <Border Grid.Row="1" Background="#F8FAFC" CornerRadius="8" Padding="12" Margin="0,0,0,12" BorderBrush="#E2E8F0" BorderThickness="1">
+                            <StackPanel Spacing="10">
+                                <!-- 1. Section Membership -->
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBlock Text="Cek Membership (Opsional)" FontWeight="SemiBold" FontSize="12" Foreground="#1E293B" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="+ Member Baru" Click="OnTambahMemberClick" 
+                                            Background="#2563EB" Foreground="White" Padding="8,4" CornerRadius="4" FontSize="11" Cursor="Hand"/>
+                                </Grid>
+
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <TextBox x:Name="TxtMemberSearch" Watermark="Masukkan Kode / No. HP Member" Height="36" FontSize="12"/>
+                                    <Button Grid.Column="1" Content="Cek" Click="OnCekMemberClick" Margin="6,0,0,0" 
+                                            Background="#0F172A" Foreground="White" Padding="12,0" Height="36" CornerRadius="4" Cursor="Hand"/>
+                                </Grid>
+
+                                <!-- Status Member Terpilih -->
+                                <Border x:Name="MemberStatusCard" Background="#DCFCE7" CornerRadius="6" Padding="8" IsVisible="False">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtMemberNama" FontWeight="Bold" FontSize="12" Foreground="#166534"/>
+                                            <TextBlock x:Name="TxtMemberStatus" FontSize="11" Foreground="#15803D"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="✕" Click="OnHapusMemberClick" Background="Transparent" Foreground="#166534" FontWeight="Bold" Cursor="Hand"/>
+                                    </Grid>
+                                </Border>
+
+                                <Rectangle Height="1" Fill="#E2E8F0" Margin="0,2"/>
+
+                                <!-- 2. Section Nama Customer (Wajib Ada) -->
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Nama Customer / Atas Nama *" FontWeight="SemiBold" FontSize="12" Foreground="#1E293B"/>
+                                    <TextBox x:Name="TxtCustomerNama" Watermark="Masukkan nama pelanggan..." Height="36" FontSize="12" TextChanged="OnCustomerNamaChanged"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
                         <!-- Cart Items List -->
-                        <ScrollViewer Grid.Row="1">
+                        <ScrollViewer Grid.Row="2">
                             <ItemsControl x:Name="CartItemsControl">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:CartItem">
@@ -165,7 +202,7 @@
                         </ScrollViewer>
 
                         <!-- Order Summary Bottom -->
-                        <Border Grid.Row="2" Background="#F1F5F9" CornerRadius="8" Padding="12" Margin="0,12,0,12">
+                        <Border Grid.Row="3" Background="#F1F5F9" CornerRadius="8" Padding="12" Margin="0,12,0,12">
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="Total Tagihan" FontSize="14" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="TotalText" Grid.Column="1" Text="Rp 0" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
@@ -173,7 +210,7 @@
                         </Border>
 
                         <!-- Checkout Button -->
-                        <Button x:Name="BayarButton" Grid.Row="3" Click="OnBayarClick" IsEnabled="False"
+                        <Button x:Name="BayarButton" Grid.Row="4" Click="OnBayarClick" IsEnabled="False"
                                 Height="44" CornerRadius="8" Background="#111827" Foreground="#FFFFFF"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Cursor="Hand">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -185,7 +222,33 @@
                 </Border>
             </Grid>
 
-            <!-- 2. PAYMENT MODAL OVERLAY -->
+            <!-- 2. REGISTER MEMBER MODAL OVERLAY -->
+            <Border x:Name="RegisterMemberOverlay" Background="#99000000" IsVisible="False" ZIndex="40">
+                <Border Width="380" Background="#FFFFFF" CornerRadius="12" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#CBD5E1" BorderThickness="1">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Registrasi Member Baru" FontSize="18" FontWeight="Bold" Foreground="#0F172A"/>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Nama Lengkap" FontSize="12" Foreground="#475569" FontWeight="SemiBold"/>
+                            <TextBox x:Name="TxtRegNama" Watermark="Masukkan Nama Lengkap" Height="36"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Nomor HP / WA" FontSize="12" Foreground="#475569" FontWeight="SemiBold"/>
+                            <TextBox x:Name="TxtRegNoHp" Watermark="Contoh: 08123456789" Height="36"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="TxtRegError" Foreground="#DC2626" FontSize="12" IsVisible="False"/>
+
+                        <Grid ColumnDefinitions="*, *" Margin="0,12,0,0">
+                            <Button Grid.Column="0" Content="Batal" Click="OnBatalRegisterMemberClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" CornerRadius="6" Background="#F1F5F9" Foreground="#475569" Margin="0,0,4,0"/>
+                            <Button Grid.Column="1" Content="Simpan Member" Click="OnSimpanMemberClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" CornerRadius="6" Background="#2563EB" Foreground="White" Margin="4,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Border>
+
+            <!-- 3. PAYMENT MODAL OVERLAY -->
             <Border x:Name="PaymentOverlay" Background="#99000000" IsVisible="False" ZIndex="50">
                 <Border Width="420" Background="#FFFFFF" CornerRadius="14" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#E2E8F0" BorderThickness="1">
                     <StackPanel Spacing="16">
@@ -211,7 +274,7 @@
                         <!-- Cash Input -->
                         <StackPanel Spacing="6">
                             <TextBlock Text="Nominal Uang Diterima" FontSize="13" FontWeight="SemiBold" Foreground="#334155"/>
-                            <TextBox x:Name="BayarInput" PlaceholderText="Masukkan uang tunai..." Height="44" FontSize="18" FontWeight="Bold" 
+                            <TextBox x:Name="BayarInput" Watermark="Masukkan uang tunai..." Height="44" FontSize="18" FontWeight="Bold" 
                                      Padding="12,8" CornerRadius="8" BorderBrush="#CBD5E1" Background="#FFFFFF"
                                      TextChanged="OnBayarTextChanged"/>
                         </StackPanel>
@@ -254,7 +317,7 @@
                 </Border>
             </Border>
 
-            <!-- 3. STRUK TRANSAKSI MODAL OVERLAY -->
+            <!-- 4. STRUK TRANSAKSI MODAL OVERLAY -->
             <Border x:Name="ReceiptOverlay" Background="#99000000" IsVisible="False" ZIndex="60">
                 <Border Width="380" Background="#FFFFFF" CornerRadius="12" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#CBD5E1" BorderThickness="1">
                     <StackPanel Spacing="14">
@@ -334,29 +397,14 @@
                                     <Rectangle Width="2" Height="30" Fill="#000000"/>
                                     <Rectangle Width="3" Height="30" Fill="#000000"/>
                                     <Rectangle Width="1" Height="30" Fill="#000000"/>
-                                    <Rectangle Width="4" Height="30" Fill="#000000"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Action Buttons -->
-                        <Grid ColumnDefinitions="*,*">
-                            <Button Grid.Column="0" Click="OnCetakStrukClick" Margin="0,0,4,0"
-                                    Height="40" CornerRadius="8" Background="#F1F5F9" Foreground="#0F172A" FontWeight="SemiBold"
-                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <PathIcon Data="{StaticResource IconPrint}" Width="14" Height="14" Foreground="#0F172A"/>
-                                    <TextBlock Text="Cetak Struk"/>
-                                </StackPanel>
-                            </Button>
-                            <Button Grid.Column="1" Click="OnTransaksiBaruClick" Margin="4,0,0,0"
-                                    Height="40" CornerRadius="8" Background="#111827" Foreground="#FFFFFF" FontWeight="Bold"
-                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" Foreground="#FFFFFF"/>
-                                    <TextBlock Text="Transaksi Baru"/>
-                                </StackPanel>
-                            </Button>
+                        <!-- Receipt Actions -->
+                        <Grid ColumnDefinitions="*, *">
+                            <Button Grid.Column="0" Content="Cetak Struk" Click="OnCetakStrukClick" Margin="0,0,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="38" CornerRadius="6" Background="#2563EB" Foreground="White" FontWeight="SemiBold"/>
+                            <Button Grid.Column="1" Content="Transaksi Baru" Click="OnTransaksiBaruClick" Margin="4,0,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="38" CornerRadius="6" Background="#111827" Foreground="White" FontWeight="SemiBold"/>
                         </Grid>
                     </StackPanel>
                 </Border>

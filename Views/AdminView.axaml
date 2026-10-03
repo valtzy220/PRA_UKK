@@ -151,15 +151,20 @@
             <TextBlock Text="Kelola User"/>
           </StackPanel>
         </Button>
+        <Button x:Name="BtnTabMember" Classes="tab" Click="ShowMembersTab">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconUserCheck}" Width="16" Height="16"/>
+            <TextBlock Text="Kelola Member"/>
+          </StackPanel>
+        </Button>
       </StackPanel>
     </Border>
 
     <!-- Main Content Area -->
     <Grid Grid.Row="2" Margin="20">
       
-      <!-- ==================== PANEL: KELOLA PRODUK ==================== -->
+      <!-- PANEL: KELOLA PRODUK -->
       <Grid x:Name="PanelProduk" RowDefinitions="Auto,*" IsVisible="True">
-        <!-- Top Toolbar -->
         <Border Grid.Row="0" Margin="0,0,0,16">
           <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
             <TextBlock Text="Daftar Produk" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
@@ -192,10 +197,8 @@
           </Grid>
         </Border>
 
-        <!-- Product Table Container -->
         <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
           <Grid RowDefinitions="Auto,*">
-            <!-- Table Header -->
             <Border Grid.Row="0" Classes="tableHeader">
               <Grid ColumnDefinitions="*,160,140,110,120,230">
                 <TextBlock Grid.Column="0" Text="Nama Produk" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
@@ -207,28 +210,22 @@
               </Grid>
             </Border>
             
-            <!-- Table Rows List -->
             <ScrollViewer Grid.Row="1">
               <ItemsControl x:Name="ProductsList">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="local:ProdukViewModel">
                     <Border Classes="tableRow">
                        <Grid ColumnDefinitions="*,160,140,110,120,230">
-                         <!-- Name -->
                          <TextBlock Grid.Column="0" Text="{Binding Nama}" Foreground="#0F172A" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                          
-                         <!-- Kategori Badge -->
                          <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
                            <TextBlock Text="{Binding Kategori}" Foreground="#475569" FontSize="12" FontWeight="SemiBold"/>
                          </Border>
 
-                         <!-- Harga -->
                          <TextBlock Grid.Column="2" Text="{Binding HargaFormatted}" Foreground="#0F172A" FontWeight="Bold" VerticalAlignment="Center"/>
                          
-                         <!-- Stok -->
                          <TextBlock Grid.Column="3" Text="{Binding StokText}" Foreground="#334155" VerticalAlignment="Center"/>
                          
-                         <!-- Status Badge -->
                          <Border Grid.Column="4" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
                            <Border.Background>
                              <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusBgConverter.Instance}}"/>
@@ -240,7 +237,6 @@
                            </TextBlock>
                          </Border>
                          
-                         <!-- Actions -->
                          <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                             <Button Classes="btnAction" Content="Edit" Click="OnEditProdukClick"/>
                             <Button Classes="btnAction" Content="{Binding ToggleStatusText}" Click="OnToggleProdukStatusClick"/>
@@ -256,9 +252,8 @@
         </Border>
       </Grid>
       
-      <!-- ==================== PANEL: KELOLA USER ==================== -->
+      <!-- PANEL: KELOLA USER -->
       <Grid x:Name="PanelUser" RowDefinitions="Auto,*" IsVisible="False">
-        <!-- Top Toolbar -->
         <Border Grid.Row="0" Margin="0,0,0,16">
           <Grid ColumnDefinitions="Auto,*,Auto,Auto">
             <TextBlock Text="Daftar Pengguna / User" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
@@ -283,10 +278,8 @@
           </Grid>
         </Border>
 
-        <!-- User Table Container -->
         <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
           <Grid RowDefinitions="Auto,*">
-            <!-- Header -->
             <Border Grid.Row="0" Classes="tableHeader">
               <Grid ColumnDefinitions="160,*,120,120,200">
                 <TextBlock Grid.Column="0" Text="Username" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
@@ -297,25 +290,20 @@
               </Grid>
             </Border>
             
-            <!-- Rows -->
             <ScrollViewer Grid.Row="1">
               <ItemsControl x:Name="UsersList">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="local:UserViewModel">
                     <Border Classes="tableRow">
                        <Grid ColumnDefinitions="160,*,120,120,200">
-                         <!-- Username -->
                          <TextBlock Grid.Column="0" Text="{Binding Username}" Foreground="#0F172A" FontWeight="SemiBold" VerticalAlignment="Center"/>
                          
-                         <!-- Nama Lengkap -->
                          <TextBlock Grid.Column="1" Text="{Binding NamaLengkap}" Foreground="#0F172A" VerticalAlignment="Center" TextWrapping="Wrap"/>
                          
-                         <!-- Role Badge -->
                          <Border Grid.Column="2" Background="#DBEAFE" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
                            <TextBlock Text="{Binding RoleDisplay}" Foreground="#1E40AF" FontSize="12" FontWeight="SemiBold"/>
                          </Border>
                          
-                         <!-- Status Badge -->
                          <Border Grid.Column="3" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
                            <Border.Background>
                              <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusBgConverter.Instance}}"/>
@@ -327,10 +315,85 @@
                            </TextBlock>
                          </Border>
                          
-                         <!-- Actions -->
                          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                             <Button Classes="btnAction" Content="Edit" Click="OnEditUserClick" IsVisible="{Binding CanEdit}"/>
                             <Button Classes="btnAction" Content="{Binding ToggleStatusText}" Click="OnToggleUserStatusClick" IsVisible="{Binding CanEdit}"/>
+                         </StackPanel>
+                       </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- PANEL: KELOLA MEMBER -->
+      <Grid x:Name="PanelMember" RowDefinitions="Auto,*" IsVisible="False">
+        <Border Grid.Row="0" Margin="0,0,0,16">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <TextBlock Text="Daftar Member Gym" FontSize="20" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
+            
+            <TextBox x:Name="TxtSearchMember" Grid.Column="1" Margin="24,0,14,0" 
+                     PlaceholderText="Cari member berdasarkan kode, nama, no HP..." 
+                     Height="38" CornerRadius="8" TextChanged="OnSearchMemberChanged"/>
+
+            <Button Grid.Column="2" Classes="btnSecondary" Margin="0,0,10,0" Height="38" Click="RefreshMembers">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconRefresh}" Width="14" Height="14" Foreground="#334155"/>
+                <TextBlock Text="Refresh"/>
+              </StackPanel>
+            </Button>
+
+            <Button Grid.Column="3" Classes="btnPrimary" Height="38" Click="OnAddMemberClick">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" Foreground="#FFFFFF"/>
+                <TextBlock Text="Tambah Member"/>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="tableHeader">
+              <Grid ColumnDefinitions="120,*,140,140,110,220">
+                <TextBlock Grid.Column="0" Text="Kode" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="1" Text="Nama Member" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="2" Text="No HP" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="3" Text="Tgl Expired" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="4" Text="Status" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Grid.Column="5" Text="Aksi" Foreground="#64748B" FontWeight="Bold" FontSize="12" TextAlignment="Center"/>
+              </Grid>
+            </Border>
+            
+            <ScrollViewer Grid.Row="1">
+              <ItemsControl x:Name="MembersList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:MemberViewModel">
+                    <Border Classes="tableRow">
+                       <Grid ColumnDefinitions="120,*,140,140,110,220">
+                         <TextBlock Grid.Column="0" Text="{Binding KodeMember}" Foreground="#0F172A" FontWeight="Bold" VerticalAlignment="Center"/>
+                         <TextBlock Grid.Column="1" Text="{Binding Nama}" Foreground="#0F172A" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                         <TextBlock Grid.Column="2" Text="{Binding NoHp}" Foreground="#334155" VerticalAlignment="Center"/>
+                         <TextBlock Grid.Column="3" Text="{Binding TanggalExpiredText}" Foreground="#334155" VerticalAlignment="Center"/>
+                         
+                         <Border Grid.Column="4" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                           <Border.Background>
+                             <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusBgConverter.Instance}}"/>
+                           </Border.Background>
+                           <TextBlock Text="{Binding StatusText}" FontWeight="Bold" FontSize="11">
+                             <TextBlock.Foreground>
+                               <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusFgConverter.Instance}}"/>
+                             </TextBlock.Foreground>
+                           </TextBlock>
+                         </Border>
+                         
+                         <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <Button Classes="btnAction" Content="Edit" Click="OnEditMemberClick"/>
+                            <Button Classes="btnAction" Content="{Binding ToggleStatusText}" Click="OnToggleMemberStatusClick"/>
+                            <Button Classes="btnDanger" Content="Hapus" Padding="8,4" FontSize="12" Click="OnHapusMemberClick"/>
                          </StackPanel>
                        </Grid>
                     </Border>
@@ -346,7 +409,7 @@
 
     <!-- OVERLAYS (MODALS) -->
     
-    <!-- Modal Produk (Tambah / Edit) -->
+    <!-- Modal Produk -->
     <Border x:Name="OverlayProduk" Background="#99000000" Grid.RowSpan="3" IsVisible="False" ZIndex="100">
       <Border Background="#FFFFFF" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1">
         <StackPanel Spacing="14">
@@ -389,7 +452,7 @@
       </Border>
     </Border>
 
-    <!-- Modal User (Tambah / Edit) -->
+    <!-- Modal User -->
     <Border x:Name="OverlayUser" Background="#99000000" Grid.RowSpan="3" IsVisible="False" ZIndex="100">
       <Border Background="#FFFFFF" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1">
         <StackPanel Spacing="14">
@@ -425,6 +488,34 @@
           <Grid ColumnDefinitions="*,1.2*" Margin="0,10,0,0">
             <Button Grid.Column="0" Classes="btnSecondary" Content="Batal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,6,0" Click="OnBatalUserClick"/>
             <Button Grid.Column="1" Classes="btnPrimary" Content="Simpan User" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="6,0,0,0" Click="OnSimpanUserClick"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Modal Member -->
+    <Border x:Name="OverlayMember" Background="#99000000" Grid.RowSpan="3" IsVisible="False" ZIndex="100">
+      <Border Background="#FFFFFF" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1">
+        <StackPanel Spacing="14">
+          <TextBlock x:Name="TitleMemberForm" Text="Registrasi Member Baru" FontSize="18" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,6"/>
+          
+          <StackPanel Spacing="4">
+            <TextBlock Classes="formLabel" Text="Nama Lengkap *"/>
+            <TextBox x:Name="TxtMemberNama" PlaceholderText="Masukkan nama lengkap member"/>
+          </StackPanel>
+          
+          <StackPanel Spacing="4">
+            <TextBlock Classes="formLabel" Text="Nomor HP / WhatsApp *"/>
+            <TextBox x:Name="TxtMemberNoHp" PlaceholderText="Contoh: 081234567890"/>
+          </StackPanel>
+          
+          <Border x:Name="ErrorMemberBorder" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="10" IsVisible="False">
+            <TextBlock x:Name="ErrorMember" Foreground="#DC2626" FontSize="13" TextWrapping="Wrap"/>
+          </Border>
+          
+          <Grid ColumnDefinitions="*,1.2*" Margin="0,10,0,0">
+            <Button Grid.Column="0" Classes="btnSecondary" Content="Batal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,6,0" Click="OnBatalMemberClick"/>
+            <Button Grid.Column="1" Classes="btnPrimary" Content="Simpan Member" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="6,0,0,0" Click="OnSimpanMemberClick"/>
           </Grid>
         </StackPanel>
       </Border>

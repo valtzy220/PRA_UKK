@@ -12,9 +12,10 @@ public class Produk : INotifyPropertyChanged
     public string Emoji { get; set; } = "";
     public decimal Harga { get; set; }
     public bool IsActive { get; set; } = true;
+    public string StatusLabel => IsActive ? "Aktif" : "Non-Aktif";
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public DateTime UpdatedAt { get; set; } = DateTime.Now;
-
+    
     private int _stok;
     public int Stok
     {

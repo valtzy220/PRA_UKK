@@ -69,14 +69,31 @@ namespace fitness_gym.Views
         public UserViewModel(User u) { Original = u; }
     }
 
+    public class MemberViewModel
+    {
+        public Member Original { get; set; }
+        public int Id => Original.Id;
+        public string KodeMember => Original.KodeMember;
+        public string Nama => Original.Nama;
+        public string NoHp => Original.NoHp;
+        public bool IsActive => Original.IsActive;
+        public string StatusText => IsActive ? "Aktif" : "Kedaluwarsa";
+        public string ToggleStatusText => IsActive ? "Nonaktifkan" : "Aktifkan";
+        public string TanggalExpiredText => Original.TanggalExpired?.ToString("dd MMM yyyy") ?? "-";
+
+        public MemberViewModel(Member m) { Original = m; }
+    }
+
     public partial class AdminView : UserControl
     {
         private readonly User _currentUser;
         private int? _editingProdukId = null;
         private int? _editingUserId = null;
+        private int? _editingMemberId = null;
 
         private List<Produk> _cachedProdukList = new();
         private List<User> _cachedUserList = new();
+        private List<Member> _cachedMemberList = new();
 
         public AdminView() : this(new User { Id = 0, NamaLengkap = "Administrator", Role = "admin" })
         {
@@ -87,7 +104,6 @@ namespace fitness_gym.Views
             _currentUser = user ?? new User { Id = 0, NamaLengkap = "Administrator", Role = "admin" };
             InitializeComponent();
 
-            // Pindahkan inisialisasi tampilan ke event Loaded
             this.Loaded += OnAdminViewLoaded;
         }
 
@@ -108,9 +124,11 @@ namespace fitness_gym.Views
 
             BtnTabProduk.Classes.Add("activeTab");
             BtnTabUser.Classes.Remove("activeTab");
+            BtnTabMember?.Classes.Remove("activeTab");
 
             PanelProduk.IsVisible = true;
             PanelUser.IsVisible = false;
+            if (PanelMember != null) PanelMember.IsVisible = false;
 
             RefreshProducts(null, null);
         }
@@ -121,11 +139,28 @@ namespace fitness_gym.Views
 
             BtnTabUser.Classes.Add("activeTab");
             BtnTabProduk.Classes.Remove("activeTab");
+            BtnTabMember?.Classes.Remove("activeTab");
 
             PanelUser.IsVisible = true;
             PanelProduk.IsVisible = false;
+            if (PanelMember != null) PanelMember.IsVisible = false;
 
             RefreshUsers(null, null);
+        }
+
+        private void ShowMembersTab(object? sender, RoutedEventArgs? e)
+        {
+            if (BtnTabProduk == null || BtnTabUser == null || BtnTabMember == null) return;
+
+            BtnTabMember.Classes.Add("activeTab");
+            BtnTabProduk.Classes.Remove("activeTab");
+            BtnTabUser.Classes.Remove("activeTab");
+
+            if (PanelMember != null) PanelMember.IsVisible = true;
+            if (PanelProduk != null) PanelProduk.IsVisible = false;
+            if (PanelUser != null) PanelUser.IsVisible = false;
+
+            RefreshMembers(null, null);
         }
         #endregion
 
@@ -432,6 +467,137 @@ namespace fitness_gym.Views
         {
             ErrorUser.Text = msg;
             ErrorUserBorder.IsVisible = true;
+        }
+        #endregion
+
+        #region Member Management
+        public void RefreshMembers(object? sender, RoutedEventArgs? e)
+        {
+            try
+            {
+                _cachedMemberList = DatabaseHelper.GetAllMembers();
+                ApplyMemberFilter();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error refresh member: {ex.Message}");
+            }
+        }
+
+        private void ApplyMemberFilter()
+        {
+            if (MembersList == null) return;
+
+            var query = _cachedMemberList.AsEnumerable();
+
+            string search = TxtSearchMember?.Text?.Trim() ?? "";
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(m => m.Nama.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                                         m.KodeMember.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                                         m.NoHp.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            MembersList.ItemsSource = query.Select(m => new MemberViewModel(m)).ToList();
+        }
+
+        private void OnSearchMemberChanged(object? sender, TextChangedEventArgs e)
+        {
+            ApplyMemberFilter();
+        }
+
+        private void OnAddMemberClick(object? sender, RoutedEventArgs e)
+        {
+            _editingMemberId = null;
+            TitleMemberForm.Text = "Registrasi Member Baru";
+            TxtMemberNama.Text = "";
+            TxtMemberNoHp.Text = "";
+
+            ErrorMemberBorder.IsVisible = false;
+            OverlayMember.IsVisible = true;
+        }
+
+        private void OnEditMemberClick(object? sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.DataContext is MemberViewModel m)
+            {
+                _editingMemberId = m.Id;
+                TitleMemberForm.Text = "Edit Data Member";
+                TxtMemberNama.Text = m.Nama;
+                TxtMemberNoHp.Text = m.NoHp;
+
+                ErrorMemberBorder.IsVisible = false;
+                OverlayMember.IsVisible = true;
+            }
+        }
+
+        private void OnToggleMemberStatusClick(object? sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.DataContext is MemberViewModel m)
+            {
+                bool newStatus = !m.IsActive;
+                DatabaseHelper.SetMemberActive(m.Id, newStatus);
+                DatabaseHelper.AddLog(_currentUser.Id, newStatus ? "Aktifkan Member" : "Nonaktifkan Member", $"Member: {m.Nama}");
+                RefreshMembers(null, null);
+            }
+        }
+
+        private void OnHapusMemberClick(object? sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.DataContext is MemberViewModel m)
+            {
+                bool hardDeleted = DatabaseHelper.DeleteMember(m.Id);
+                string note = hardDeleted 
+                    ? $"Hapus permanen member {m.Nama}" 
+                    : $"Member {m.Nama} memiliki histori transaksi, dinonaktifkan";
+
+                DatabaseHelper.AddLog(_currentUser.Id, "Hapus Member", note);
+                RefreshMembers(null, null);
+            }
+        }
+
+        private void OnBatalMemberClick(object? sender, RoutedEventArgs e)
+        {
+            OverlayMember.IsVisible = false;
+        }
+
+        private void OnSimpanMemberClick(object? sender, RoutedEventArgs e)
+        {
+            string nama = TxtMemberNama.Text?.Trim() ?? "";
+            string noHp = TxtMemberNoHp.Text?.Trim() ?? "";
+
+            if (string.IsNullOrEmpty(nama) || string.IsNullOrEmpty(noHp))
+            {
+                ShowMemberError("Nama Lengkap dan Nomor HP wajib diisi!");
+                return;
+            }
+
+            try
+            {
+                if (_editingMemberId.HasValue)
+                {
+                    DatabaseHelper.UpdateMember(_editingMemberId.Value, nama, noHp);
+                    DatabaseHelper.AddLog(_currentUser.Id, "Edit Member", $"Memperbarui member: {nama}");
+                }
+                else
+                {
+                    int memberId = DatabaseHelper.AddMember(nama, noHp);
+                    DatabaseHelper.AddLog(_currentUser.Id, "Tambah Member", $"Mendaftarkan member baru: {nama}");
+                }
+
+                OverlayMember.IsVisible = false;
+                RefreshMembers(null, null);
+            }
+            catch (Exception ex)
+            {
+                ShowMemberError($"Error database: {ex.Message}");
+            }
+        }
+
+        private void ShowMemberError(string msg)
+        {
+            ErrorMember.Text = msg;
+            ErrorMemberBorder.IsVisible = true;
         }
         #endregion
 

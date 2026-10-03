@@ -35,7 +35,7 @@ public static class DatabaseHelper
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
 
-        // 3. Buat Skema Tabel & View
+        // 3. Buat Skema Tabel Utama
         cmd.CommandText = @"
             CREATE TABLE IF NOT EXISTS users (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -59,15 +59,47 @@ public static class DatabaseHelper
                 updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
             ) ENGINE=InnoDB;
 
+            CREATE TABLE IF NOT EXISTS members (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                kode_member VARCHAR(50) NOT NULL UNIQUE,
+                nama VARCHAR(255) NOT NULL,
+                no_hp VARCHAR(20) NOT NULL,
+                email VARCHAR(100) DEFAULT '',
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB;
+
+            CREATE TABLE IF NOT EXISTS memberships (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                member_id INT NOT NULL,
+                produk_id INT NOT NULL,
+                start_date DATE NOT NULL,
+                end_date DATE NOT NULL,
+                status ENUM('active', 'expired', 'frozen') NOT NULL DEFAULT 'active',
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                FOREIGN KEY (produk_id) REFERENCES produk(id) ON DELETE RESTRICT ON UPDATE CASCADE
+            ) ENGINE=InnoDB;
+
+            CREATE TABLE IF NOT EXISTS checkins (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                member_id INT NOT NULL,
+                waktu_checkin DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                status VARCHAR(50) NOT NULL DEFAULT 'Success',
+                keterangan VARCHAR(255) DEFAULT '',
+                FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE CASCADE ON UPDATE CASCADE
+            ) ENGINE=InnoDB;
+
             CREATE TABLE IF NOT EXISTS transaksi (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 kode_transaksi VARCHAR(50) NOT NULL UNIQUE,
                 kasir_id INT NOT NULL,
+                member_id INT NULL,
                 total DECIMAL(18, 2) NOT NULL,
                 bayar DECIMAL(18, 2) NOT NULL,
                 kembalian DECIMAL(18, 2) NOT NULL,
                 tanggal DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (kasir_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE
+                FOREIGN KEY (kasir_id) REFERENCES users(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+                FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL ON UPDATE CASCADE
             ) ENGINE=InnoDB;
 
             CREATE TABLE IF NOT EXISTS detail_transaksi (
@@ -90,13 +122,42 @@ public static class DatabaseHelper
                 waktu DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
             ) ENGINE=InnoDB;
+        ";
+        cmd.ExecuteNonQuery();
 
+        // 4. Pastikan Kolom Migrasi Ditambahkan DAHULU Sebelum Membuat View
+        try
+        {
+            cmd.CommandText = "ALTER TABLE produk ADD COLUMN kategori VARCHAR(100) NOT NULL DEFAULT 'Membership';";
+            cmd.ExecuteNonQuery();
+        }
+        catch { }
+
+        try
+        {
+            cmd.CommandText = "ALTER TABLE transaksi ADD COLUMN member_id INT NULL;";
+            cmd.ExecuteNonQuery();
+        }
+        catch { }
+
+        // Tambahkan Foreign Key jika kolom member_id baru saja dibuat via ALTER TABLE
+        try
+        {
+            cmd.CommandText = "ALTER TABLE transaksi ADD CONSTRAINT fk_transaksi_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE SET NULL ON UPDATE CASCADE;";
+            cmd.ExecuteNonQuery();
+        }
+        catch { }
+
+        // 5. Buat View SETELAH Dipastikan Kolom `member_id` Sudah Tersedia
+        cmd.CommandText = @"
             CREATE OR REPLACE VIEW v_transaksi_detail AS
             SELECT t.id, t.kode_transaksi, t.tanggal, u.nama_lengkap AS nama_kasir,
+                   m.nama AS nama_member,
                    t.total, t.bayar, t.kembalian,
                    dt.nama_produk, dt.harga_satuan, dt.qty, dt.subtotal
             FROM transaksi t
             JOIN users u ON t.kasir_id = u.id
+            LEFT JOIN members m ON t.member_id = m.id
             JOIN detail_transaksi dt ON dt.transaksi_id = t.id;
 
             CREATE OR REPLACE VIEW v_log_aktivitas AS
@@ -107,15 +168,7 @@ public static class DatabaseHelper
         ";
         cmd.ExecuteNonQuery();
 
-        // 3b. Pastikan kolom kategori ada jika tabel produk sudah dibuat sebelumnya
-        try
-        {
-            cmd.CommandText = "ALTER TABLE produk ADD COLUMN kategori VARCHAR(100) NOT NULL DEFAULT 'Membership';";
-            cmd.ExecuteNonQuery();
-        }
-        catch { }
-
-        // 4. Trigger Pengurangan Stok Produk
+        // 6. Trigger Pengurangan Stok Produk
         cmd.CommandText = @"
             DROP TRIGGER IF EXISTS trg_kurangi_stok;
             CREATE TRIGGER trg_kurangi_stok
@@ -127,7 +180,7 @@ public static class DatabaseHelper
         ";
         cmd.ExecuteNonQuery();
 
-        // 5. Seed Initial Users jika data kosong
+        // 7. Seed Initial Users jika data kosong
         cmd.CommandText = "SELECT COUNT(*) FROM users";
         if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
         {
@@ -140,14 +193,14 @@ public static class DatabaseHelper
             cmd.ExecuteNonQuery();
         }
 
-        // 6. Seed Initial Produk jika data kosong
+        // 8. Seed Initial Produk jika data kosong
         cmd.CommandText = "SELECT COUNT(*) FROM produk";
         if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
         {
             cmd.CommandText = @"
                 INSERT INTO produk (nama, kategori, emoji, harga, stok) VALUES 
-                ('Membership Bulanan', 'Membership', '', 150000, 50),
-                ('Membership Harian', 'Membership', '', 25000, 100),
+                ('Membership Bulanan', 'Membership', '', 150000, 999),
+                ('Membership Harian', 'Membership', '', 25000, 999),
                 ('Personal Trainer (1 Sesi)', 'Membership', '', 100000, 20),
                 ('Whey Protein Isolate 1kg', 'Suplemen', '', 350000, 15),
                 ('Creatine Monohydrate 300g', 'Suplemen', '', 150000, 25),
@@ -161,6 +214,7 @@ public static class DatabaseHelper
         }
     }
 
+    #region User Management
     public static User? Authenticate(string username, string password)
     {
         using var conn = GetConnection();
@@ -185,6 +239,73 @@ public static class DatabaseHelper
         return null;
     }
 
+    public static List<User> GetAllUsers()
+    {
+        var list = new List<User>();
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT * FROM users ORDER BY id";
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new User
+            {
+                Id = Convert.ToInt32(reader["id"]),
+                Username = reader["username"].ToString() ?? "",
+                Password = reader["password"].ToString() ?? "",
+                NamaLengkap = reader["nama_lengkap"].ToString() ?? "",
+                Role = reader["role"].ToString() ?? "",
+                IsActive = Convert.ToBoolean(reader["is_active"]),
+                CreatedAt = Convert.ToDateTime(reader["created_at"])
+            });
+        }
+        return list;
+    }
+
+    public static void AddUser(string username, string password, string namaLengkap, string role)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "INSERT INTO users (username, password, nama_lengkap, role) VALUES (@username, @password, @nama, @role)";
+        cmd.Parameters.AddWithValue("@username", username);
+        cmd.Parameters.AddWithValue("@password", password);
+        cmd.Parameters.AddWithValue("@nama", namaLengkap);
+        cmd.Parameters.AddWithValue("@role", role);
+        cmd.ExecuteNonQuery();
+    }
+
+    public static void UpdateUser(int id, string username, string namaLengkap, string role, string? newPassword = null)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+        if (string.IsNullOrEmpty(newPassword))
+        {
+            cmd.CommandText = "UPDATE users SET username = @username, nama_lengkap = @nama, role = @role WHERE id = @id";
+        }
+        else
+        {
+            cmd.CommandText = "UPDATE users SET username = @username, nama_lengkap = @nama, role = @role, password = @password WHERE id = @id";
+            cmd.Parameters.AddWithValue("@password", newPassword);
+        }
+        cmd.Parameters.AddWithValue("@username", username);
+        cmd.Parameters.AddWithValue("@nama", namaLengkap);
+        cmd.Parameters.AddWithValue("@role", role);
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.ExecuteNonQuery();
+    }
+
+    public static void SetUserActive(int id, bool active)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE users SET is_active = @active WHERE id = @id";
+        cmd.Parameters.AddWithValue("@active", active ? 1 : 0);
+        cmd.Parameters.AddWithValue("@id", id);
+        cmd.ExecuteNonQuery();
+    }
+    #endregion
+
+    #region Produk Management
     public static List<Produk> GetAllProduk(bool activeOnly = true)
     {
         var list = new List<Produk>();
@@ -272,73 +393,223 @@ public static class DatabaseHelper
         cmd.Parameters.AddWithValue("@id", id);
         cmd.ExecuteNonQuery();
     }
+    #endregion
 
-    public static List<User> GetAllUsers()
+    #region Member & Membership Management
+    public static int AddMember(string nama, string noHp, string email = "")
     {
-        var list = new List<User>();
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT * FROM users ORDER BY id";
+
+        string kode = $"MBR-{DateTime.Now:yyyyMMdd}-{Random.Shared.Next(100, 999)}";
+
+        cmd.CommandText = @"
+            INSERT INTO members (kode_member, nama, no_hp, email) 
+            VALUES (@kode, @nama, @hp, @email);
+            SELECT LAST_INSERT_ID();";
+
+        cmd.Parameters.AddWithValue("@kode", kode);
+        cmd.Parameters.AddWithValue("@nama", nama);
+        cmd.Parameters.AddWithValue("@hp", noHp);
+        cmd.Parameters.AddWithValue("@email", email);
+
+        int memberId = Convert.ToInt32(cmd.ExecuteScalar());
+
+        // Otomatis berikan membership aktif default 30 hari
+        AddOrRenewMembership(memberId, 1, 30);
+
+        return memberId;
+    }
+
+    public static void AddOrRenewMembership(int memberId, int produkId, int durationDays)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+
+        DateTime startDate = DateTime.Today;
+        DateTime endDate = startDate.AddDays(durationDays);
+
+        cmd.CommandText = @"
+            INSERT INTO memberships (member_id, produk_id, start_date, end_date, status)
+            VALUES (@memberId, @produkId, @startDate, @endDate, 'active');";
+
+        cmd.Parameters.AddWithValue("@memberId", memberId);
+        cmd.Parameters.AddWithValue("@produkId", produkId);
+        cmd.Parameters.AddWithValue("@startDate", startDate.ToString("yyyy-MM-dd"));
+        cmd.Parameters.AddWithValue("@endDate", endDate.ToString("yyyy-MM-dd"));
+        cmd.ExecuteNonQuery();
+    }
+
+    public static Member? GetMemberByIdOrPhone(string keyword)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+
+        cmd.CommandText = @"
+            SELECT m.id, m.kode_member, m.nama, m.no_hp, ms.end_date, ms.status
+            FROM members m
+            LEFT JOIN memberships ms ON m.id = ms.member_id
+            WHERE m.kode_member = @kw OR m.no_hp = @kw OR m.nama LIKE @likeKw
+            ORDER BY ms.end_date DESC 
+            LIMIT 1;";
+
+        cmd.Parameters.AddWithValue("@kw", keyword);
+        cmd.Parameters.AddWithValue("@likeKw", $"%{keyword}%");
+
+        using var reader = cmd.ExecuteReader();
+        if (reader.Read())
+        {
+            DateTime expDate = reader["end_date"] != DBNull.Value 
+                ? Convert.ToDateTime(reader["end_date"]) 
+                : DateTime.Today;
+
+            string status = reader["status"]?.ToString() ?? "active";
+
+            return new Member
+            {
+                Id = Convert.ToInt32(reader["id"]),
+                KodeMember = reader["kode_member"].ToString() ?? "",
+                Nama = reader["nama"].ToString() ?? "",
+                NoHp = reader["no_hp"].ToString() ?? "",
+                IsActive = status == "active" && expDate >= DateTime.Today,
+                TanggalExpired = expDate
+            };
+        }
+
+        return null;
+    }
+
+    public static bool ProcessCheckIn(string kodeOrHp, out string message)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+
+        cmd.CommandText = @"
+            SELECT m.id, m.nama, ms.end_date, ms.status
+            FROM members m
+            JOIN memberships ms ON m.id = ms.member_id
+            WHERE (m.kode_member = @input OR m.no_hp = @input)
+            ORDER BY ms.end_date DESC LIMIT 1;";
+
+        cmd.Parameters.AddWithValue("@input", kodeOrHp);
+        using var reader = cmd.ExecuteReader();
+
+        if (!reader.Read())
+        {
+            message = "Member tidak ditemukan atau belum memiliki paket!";
+            return false;
+        }
+
+        int memberId = Convert.ToInt32(reader["id"]);
+        string nama = reader["nama"].ToString() ?? "";
+        DateTime endDate = Convert.ToDateTime(reader["end_date"]);
+        string status = reader["status"].ToString() ?? "";
+
+        reader.Close();
+
+        if (status != "active" || endDate < DateTime.Today)
+        {
+            message = $"Check-In GAGAL! Membership {nama} sudah kedaluwarsa pada {endDate:dd MMM yyyy}.";
+            LogCheckIn(memberId, "Failed", message);
+            return false;
+        }
+
+        message = $"Check-In BERHASIL! Selamat berlatih, {nama}. (Aktif s.d {endDate:dd MMM yyyy})";
+        LogCheckIn(memberId, "Success", "Check-in kasir");
+        return true;
+    }
+
+    private static void LogCheckIn(int memberId, string status, string ket)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "INSERT INTO checkins (member_id, status, keterangan) VALUES (@mid, @status, @ket);";
+        cmd.Parameters.AddWithValue("@mid", memberId);
+        cmd.Parameters.AddWithValue("@status", status);
+        cmd.Parameters.AddWithValue("@ket", ket);
+        cmd.ExecuteNonQuery();
+    }
+
+    public static List<Member> GetAllMembers()
+    {
+        var list = new List<Member>();
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+    
+        cmd.CommandText = @"
+        SELECT m.id, m.kode_member, m.nama, m.no_hp, 
+               MAX(ms.end_date) AS end_date, 
+               MAX(ms.status) AS status
+        FROM members m
+        LEFT JOIN memberships ms ON m.id = ms.member_id
+        GROUP BY m.id, m.kode_member, m.nama, m.no_hp
+        ORDER BY m.id DESC;";
+
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
-            list.Add(new User
+            DateTime? expDate = reader["end_date"] != DBNull.Value 
+                ? Convert.ToDateTime(reader["end_date"]) 
+                : null;
+
+            string status = reader["status"]?.ToString() ?? "expired";
+
+            list.Add(new Member
             {
                 Id = Convert.ToInt32(reader["id"]),
-                Username = reader["username"].ToString() ?? "",
-                Password = reader["password"].ToString() ?? "",
-                NamaLengkap = reader["nama_lengkap"].ToString() ?? "",
-                Role = reader["role"].ToString() ?? "",
-                IsActive = Convert.ToBoolean(reader["is_active"]),
-                CreatedAt = Convert.ToDateTime(reader["created_at"])
+                KodeMember = reader["kode_member"].ToString() ?? "",
+                Nama = reader["nama"].ToString() ?? "",
+                NoHp = reader["no_hp"].ToString() ?? "",
+                IsActive = status == "active" && expDate.HasValue && expDate.Value >= DateTime.Today,
+                TanggalExpired = expDate
             });
         }
         return list;
     }
 
-    public static void AddUser(string username, string password, string namaLengkap, string role)
+    public static void UpdateMember(int id, string nama, string noHp)
     {
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "INSERT INTO users (username, password, nama_lengkap, role) VALUES (@username, @password, @nama, @role)";
-        cmd.Parameters.AddWithValue("@username", username);
-        cmd.Parameters.AddWithValue("@password", password);
-        cmd.Parameters.AddWithValue("@nama", namaLengkap);
-        cmd.Parameters.AddWithValue("@role", role);
-        cmd.ExecuteNonQuery();
-    }
-
-    public static void UpdateUser(int id, string username, string namaLengkap, string role, string? newPassword = null)
-    {
-        using var conn = GetConnection();
-        using var cmd = conn.CreateCommand();
-        if (string.IsNullOrEmpty(newPassword))
-        {
-            cmd.CommandText = "UPDATE users SET username = @username, nama_lengkap = @nama, role = @role WHERE id = @id";
-        }
-        else
-        {
-            cmd.CommandText = "UPDATE users SET username = @username, nama_lengkap = @nama, role = @role, password = @password WHERE id = @id";
-            cmd.Parameters.AddWithValue("@password", newPassword);
-        }
-        cmd.Parameters.AddWithValue("@username", username);
-        cmd.Parameters.AddWithValue("@nama", namaLengkap);
-        cmd.Parameters.AddWithValue("@role", role);
+        cmd.CommandText = "UPDATE members SET nama = @nama, no_hp = @hp WHERE id = @id";
+        cmd.Parameters.AddWithValue("@nama", nama);
+        cmd.Parameters.AddWithValue("@hp", noHp);
         cmd.Parameters.AddWithValue("@id", id);
         cmd.ExecuteNonQuery();
     }
 
-    public static void SetUserActive(int id, bool active)
+    public static void SetMemberActive(int memberId, bool active)
     {
         using var conn = GetConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "UPDATE users SET is_active = @active WHERE id = @id";
-        cmd.Parameters.AddWithValue("@active", active ? 1 : 0);
-        cmd.Parameters.AddWithValue("@id", id);
+        string status = active ? "active" : "expired";
+        cmd.CommandText = "UPDATE memberships SET status = @status WHERE member_id = @id";
+        cmd.Parameters.AddWithValue("@status", status);
+        cmd.Parameters.AddWithValue("@id", memberId);
         cmd.ExecuteNonQuery();
     }
 
-    public static string CreateTransaksi(int kasirId, decimal total, decimal bayar, decimal kembalian, List<DetailTransaksi> details)
+    public static bool DeleteMember(int memberId)
+    {
+        using var conn = GetConnection();
+        using var cmd = conn.CreateCommand();
+        try
+        {
+            cmd.CommandText = "DELETE FROM members WHERE id = @id";
+            cmd.Parameters.AddWithValue("@id", memberId);
+            cmd.ExecuteNonQuery();
+            return true;
+        }
+        catch
+        {
+            SetMemberActive(memberId, false);
+            return false;
+        }
+    }
+    #endregion
+
+    #region Transaksi Management
+    public static string CreateTransaksi(int kasirId, decimal total, decimal bayar, decimal kembalian, List<DetailTransaksi> details, int? memberId = null)
     {
         using var conn = GetConnection();
         using var tx = conn.BeginTransaction();
@@ -364,13 +635,14 @@ public static class DatabaseHelper
             string newCode = $"TRX-{datePrefix}-{nextNum:D4}";
 
             cmd.CommandText = @"
-                INSERT INTO transaksi (kode_transaksi, kasir_id, total, bayar, kembalian) 
-                VALUES (@kode, @kasir, @total, @bayar, @kembalian); 
+                INSERT INTO transaksi (kode_transaksi, kasir_id, member_id, total, bayar, kembalian) 
+                VALUES (@kode, @kasir, @member_id, @total, @bayar, @kembalian); 
                 SELECT LAST_INSERT_ID();";
 
             cmd.Parameters.Clear();
             cmd.Parameters.AddWithValue("@kode", newCode);
             cmd.Parameters.AddWithValue("@kasir", kasirId);
+            cmd.Parameters.AddWithValue("@member_id", (object?)memberId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@total", total);
             cmd.Parameters.AddWithValue("@bayar", bayar);
             cmd.Parameters.AddWithValue("@kembalian", kembalian);
@@ -473,7 +745,9 @@ public static class DatabaseHelper
         }
         return list;
     }
+    #endregion
 
+    #region Log Management
     public static void AddLog(int userId, string aksi, string keterangan)
     {
         using var conn = GetConnection();
@@ -526,4 +800,5 @@ public static class DatabaseHelper
         }
         return list;
     }
+    #endregion
 }
