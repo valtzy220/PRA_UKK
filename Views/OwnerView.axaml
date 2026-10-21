@@ -209,7 +209,6 @@
                           <Border.Background>
                             <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusBgConverter.Instance}}"/>
                           </Border.Background>
-                          <!-- Cleaned up binding for status text -->
                           <TextBlock Text="{Binding StatusLabel, FallbackValue='Aktif'}" FontWeight="Bold" FontSize="11">
                             <TextBlock.Foreground>
                               <SolidColorBrush Color="{Binding IsActive, Converter={x:Static local:StatusFgConverter.Instance}}"/>
@@ -231,28 +230,36 @@
         
         <!-- Filter Bar -->
         <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
-          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto">
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
               <TextBlock Text="Dari Tanggal:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center"/>
-              <DatePicker x:Name="FromDatePicker" Width="180"/>
+              <DatePicker x:Name="FromDatePicker" Width="150"/>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="20,0,0,0">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="15,0,0,0">
               <TextBlock Text="Sampai Tanggal:" FontWeight="SemiBold" Foreground="#334155" VerticalAlignment="Center"/>
-              <DatePicker x:Name="ToDatePicker" Width="180"/>
+              <DatePicker x:Name="ToDatePicker" Width="150"/>
             </StackPanel>
 
-            <Button Grid.Column="2" Classes="btnPrimary" Click="FilterButton_Click" Margin="20,0,0,0">
+            <Button Grid.Column="2" Classes="btnPrimary" Click="FilterButton_Click" Margin="15,0,0,0">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <PathIcon Data="{StaticResource IconFilter}" Width="14" Height="14" Foreground="#FFFFFF"/>
                 <TextBlock Text="Filter"/>
               </StackPanel>
             </Button>
 
-            <Button Grid.Column="3" Classes="btnSecondary" Click="ResetButton_Click" Margin="10,0,0,0">
+            <Button Grid.Column="3" Classes="btnSecondary" Click="ResetButton_Click" Margin="8,0,0,0">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <PathIcon Data="{StaticResource IconRefresh}" Width="14" Height="14" Foreground="#334155"/>
                 <TextBlock Text="Reset"/>
+              </StackPanel>
+            </Button>
+
+            <!-- Tombol Cetak PDF yang disesuaikan posisinya agar mudah diklik -->
+            <Button Grid.Column="4" Classes="btnPrimary" Click="CetakLaporanPdf_Click" Background="#16A34A" HorizontalAlignment="Right" Margin="15,0,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconPrint}" Width="14" Height="14" Foreground="#FFFFFF"/>
+                <TextBlock Text="Cetak Laporan PDF"/>
               </StackPanel>
             </Button>
           </Grid>

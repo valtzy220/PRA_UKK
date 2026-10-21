@@ -74,6 +74,10 @@
               "target": "Package",
               "version": "[26.7.0, )"
             },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2026.9.1, )"
+            },
             "SQLitePCLRaw.bundle_e_sqlite3": {
               "target": "Package",
               "version": "[2.1.10, )"

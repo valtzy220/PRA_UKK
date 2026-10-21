@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "xnNTF2G9G0k=",
+  "dgSpecHash": "gy/9Cg4oeag=",
   "success": true,
   "projectFilePath": "/Users/opay/fitness-gym/fitness-gym.csproj",
   "expectedPackageFiles": [
@@ -36,6 +36,7 @@
     "/Users/opay/.nuget/packages/microsoft.extensions.logging.abstractions/8.0.0/microsoft.extensions.logging.abstractions.8.0.0.nupkg.sha512",
     "/Users/opay/.nuget/packages/microsoft.io.recyclablememorystream/3.0.1/microsoft.io.recyclablememorystream.3.0.1.nupkg.sha512",
     "/Users/opay/.nuget/packages/mysql.data/26.7.0/mysql.data.26.7.0.nupkg.sha512",
+    "/Users/opay/.nuget/packages/questpdf/2026.9.1/questpdf.2026.9.1.nupkg.sha512",
     "/Users/opay/.nuget/packages/skiasharp/3.119.4/skiasharp.3.119.4.nupkg.sha512",
     "/Users/opay/.nuget/packages/skiasharp.nativeassets.linux/3.119.4/skiasharp.nativeassets.linux.3.119.4.nupkg.sha512",
     "/Users/opay/.nuget/packages/skiasharp.nativeassets.macos/3.119.4/skiasharp.nativeassets.macos.3.119.4.nupkg.sha512",
