@@ -358,7 +358,8 @@
         <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
           <Grid RowDefinitions="Auto,*">
             <Border Grid.Row="0" Classes="tableHeader">
-              <Grid ColumnDefinitions="120,*,140,140,110,220">
+              <!-- Lebar kolom Kode diperbesar dari 120 menjadi 180 agar muat sempurna -->
+              <Grid ColumnDefinitions="180,*,140,140,110,220">
                 <TextBlock Grid.Column="0" Text="Kode" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
                 <TextBlock Grid.Column="1" Text="Nama Member" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
                 <TextBlock Grid.Column="2" Text="No HP" Foreground="#64748B" FontWeight="Bold" FontSize="12"/>
@@ -373,7 +374,8 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="local:MemberViewModel">
                     <Border Classes="tableRow">
-                       <Grid ColumnDefinitions="120,*,140,140,110,220">
+                       <!-- Lebar kolom Kode disesuaikan menjadi 180 -->
+                       <Grid ColumnDefinitions="180,*,140,140,110,220">
                          <TextBlock Grid.Column="0" Text="{Binding KodeMember}" Foreground="#0F172A" FontWeight="Bold" VerticalAlignment="Center"/>
                          <TextBlock Grid.Column="1" Text="{Binding Nama}" Foreground="#0F172A" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
                          <TextBlock Grid.Column="2" Text="{Binding NoHp}" Foreground="#334155" VerticalAlignment="Center"/>
@@ -501,12 +503,12 @@
           
           <StackPanel Spacing="4">
             <TextBlock Classes="formLabel" Text="Nama Lengkap *"/>
-            <TextBox x:Name="TxtMemberNama" PlaceholderText="Masukkan nama lengkap member"/>
+            <TextBox x:Name="TxtRegMemberNama" PlaceholderText="Masukkan nama lengkap member"/>
           </StackPanel>
           
           <StackPanel Spacing="4">
             <TextBlock Classes="formLabel" Text="Nomor HP / WhatsApp *"/>
-            <TextBox x:Name="TxtMemberNoHp" PlaceholderText="Contoh: 081234567890"/>
+            <TextBox x:Name="TxtRegMemberNoHp" PlaceholderText="Contoh: 081234567890"/>
           </StackPanel>
           
           <Border x:Name="ErrorMemberBorder" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="10" IsVisible="False">

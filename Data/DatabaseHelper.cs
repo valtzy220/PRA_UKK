@@ -209,6 +209,7 @@ public static class DatabaseHelper
                 ('Handuk Gym Microfiber', 'Aksesoris', '', 35000, 30),
                 ('Gym Gloves Leather', 'Aksesoris', '', 75000, 15),
                 ('Shaker Gym Bottle', 'Aksesoris', '', 45000, 25);
+               
             ";
             cmd.ExecuteNonQuery();
         }

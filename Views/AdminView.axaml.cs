@@ -510,11 +510,12 @@ namespace fitness_gym.Views
         {
             _editingMemberId = null;
             TitleMemberForm.Text = "Registrasi Member Baru";
-            TxtMemberNama.Text = "";
-            TxtMemberNoHp.Text = "";
+            
+            if (TxtRegMemberNama != null) TxtRegMemberNama.Text = "";
+            if (TxtRegMemberNoHp != null) TxtRegMemberNoHp.Text = "";
 
-            ErrorMemberBorder.IsVisible = false;
-            OverlayMember.IsVisible = true;
+            if (ErrorMemberBorder != null) ErrorMemberBorder.IsVisible = false;
+            if (OverlayMember != null) OverlayMember.IsVisible = true;
         }
 
         private void OnEditMemberClick(object? sender, RoutedEventArgs e)
@@ -523,11 +524,12 @@ namespace fitness_gym.Views
             {
                 _editingMemberId = m.Id;
                 TitleMemberForm.Text = "Edit Data Member";
-                TxtMemberNama.Text = m.Nama;
-                TxtMemberNoHp.Text = m.NoHp;
+                
+                if (TxtRegMemberNama != null) TxtRegMemberNama.Text = m.Nama;
+                if (TxtRegMemberNoHp != null) TxtRegMemberNoHp.Text = m.NoHp;
 
-                ErrorMemberBorder.IsVisible = false;
-                OverlayMember.IsVisible = true;
+                if (ErrorMemberBorder != null) ErrorMemberBorder.IsVisible = false;
+                if (OverlayMember != null) OverlayMember.IsVisible = true;
             }
         }
 
@@ -558,13 +560,13 @@ namespace fitness_gym.Views
 
         private void OnBatalMemberClick(object? sender, RoutedEventArgs e)
         {
-            OverlayMember.IsVisible = false;
+            if (OverlayMember != null) OverlayMember.IsVisible = false;
         }
 
         private void OnSimpanMemberClick(object? sender, RoutedEventArgs e)
         {
-            string nama = TxtMemberNama.Text?.Trim() ?? "";
-            string noHp = TxtMemberNoHp.Text?.Trim() ?? "";
+            string nama = TxtRegMemberNama?.Text?.Trim() ?? "";
+            string noHp = TxtRegMemberNoHp?.Text?.Trim() ?? "";
 
             if (string.IsNullOrEmpty(nama) || string.IsNullOrEmpty(noHp))
             {
@@ -585,7 +587,7 @@ namespace fitness_gym.Views
                     DatabaseHelper.AddLog(_currentUser.Id, "Tambah Member", $"Mendaftarkan member baru: {nama}");
                 }
 
-                OverlayMember.IsVisible = false;
+                if (OverlayMember != null) OverlayMember.IsVisible = false;
                 RefreshMembers(null, null);
             }
             catch (Exception ex)
@@ -596,8 +598,8 @@ namespace fitness_gym.Views
 
         private void ShowMemberError(string msg)
         {
-            ErrorMember.Text = msg;
-            ErrorMemberBorder.IsVisible = true;
+            if (ErrorMember != null) ErrorMember.Text = msg;
+            if (ErrorMemberBorder != null) ErrorMemberBorder.IsVisible = true;
         }
         #endregion
 

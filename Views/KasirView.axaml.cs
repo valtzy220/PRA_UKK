@@ -21,10 +21,7 @@ public partial class KasirView : UserControl
     private string _selectedCategory = "Semua";
     private string _searchQuery = "";
     
-    // PERBEDAAN UTAMA:
-    // 1. _selectedMember menyimpan Objek Member Resmi (jika ada)
     private Member? _selectedMember; 
-    // 2. _namaCustomer menyimpan Nama Pelanggan yang dicatat di transaksi Struk (Wajib Ada)
     private string _namaCustomer = ""; 
 
     private List<Produk> _allProduk = new();
@@ -118,6 +115,7 @@ public partial class KasirView : UserControl
         {
             _selectedCategory = category;
 
+            // Reset semua tombol kategori ke warna default
             BtnCatAll.Background = SolidColorBrush.Parse("#F1F5F9");
             BtnCatAll.Foreground = SolidColorBrush.Parse("#475569");
             BtnCatMember.Background = SolidColorBrush.Parse("#F1F5F9");
@@ -128,7 +126,14 @@ public partial class KasirView : UserControl
             BtnCatMinuman.Foreground = SolidColorBrush.Parse("#475569");
             BtnCatAksesoris.Background = SolidColorBrush.Parse("#F1F5F9");
             BtnCatAksesoris.Foreground = SolidColorBrush.Parse("#475569");
+            
+            if (this.FindControl<Button>("BtnCatLayanan") is Button btnLayanan)
+            {
+                btnLayanan.Background = SolidColorBrush.Parse("#F1F5F9");
+                btnLayanan.Foreground = SolidColorBrush.Parse("#475569");
+            }
 
+            // Aktifkan tombol yang diklik
             btn.Background = SolidColorBrush.Parse("#111827");
             btn.Foreground = SolidColorBrush.Parse("#FFFFFF");
 
@@ -246,18 +251,24 @@ public partial class KasirView : UserControl
 
     private void UpdateCartSummary()
     {
-        decimal subtotal = CartItems.Sum(x => x.Subtotal);
+        decimal subtotal = 0;
 
-        // Kalkulasi Diskon Member 10% jika member terpasang
-        if (_selectedMember != null)
+        foreach (var item in CartItems)
         {
-            _diskonMember = subtotal * 0.10m;
-        }
-        else
-        {
-            _diskonMember = 0;
+            var produk = _allProduk.FirstOrDefault(p => p.Id == item.ProdukId);
+            decimal hargaSatuan = item.Harga;
+
+            // Jika member aktif, harga Gym Harian otomatis menjadi 0 (gratis)
+            if (_selectedMember != null && produk != null && 
+                string.Equals(produk.Nama, "Gym Harian", StringComparison.OrdinalIgnoreCase))
+            {
+                hargaSatuan = 0; 
+            }
+
+            subtotal += hargaSatuan * item.Quantity;
         }
 
+        _diskonMember = 0; // Sesuaikan jika ada logika diskon khusus member
         _totalHarga = subtotal - _diskonMember;
 
         TotalText.Text = $"Rp {_totalHarga:N0}";
@@ -284,14 +295,12 @@ public partial class KasirView : UserControl
         {
             _selectedMember = member;
             
-            // LOGIKA OTOMATISASI: 
-            // Begitu Membership diisi/ditemukan, Nama Customer otomatis terisi dengan Nama Member
             _namaCustomer = member.Nama;
             TxtCustomerNama.Text = _namaCustomer;
-            TxtCustomerNama.IsEnabled = false; // Dikunci agar konsisten dengan data member
+            TxtCustomerNama.IsEnabled = false;
 
             TxtMemberNama.Text = member.Nama;
-            TxtMemberStatus.Text = $"Member Aktif s/d {member.TanggalExpired:dd MMM yyyy} (Diskon 10%)";
+            TxtMemberStatus.Text = $"Member Aktif s/d {member.TanggalExpired:dd MMM yyyy} (Gym Harian Gratis)";
             MemberStatusCard.IsVisible = true;
         }
         else
@@ -318,14 +327,12 @@ public partial class KasirView : UserControl
         TxtMemberSearch.Watermark = "Masukkan Kode / No. HP Member";
         MemberStatusCard.IsVisible = false;
 
-        // Buka kembali field input nama customer jika member dilepas
         TxtCustomerNama.Text = string.Empty;
         TxtCustomerNama.IsEnabled = true;
     }
 
     private void OnCustomerNamaChanged(object? sender, TextChangedEventArgs e)
     {
-        // Menyimpan manual input nama customer jika non-member
         if (_selectedMember == null)
         {
             _namaCustomer = TxtCustomerNama.Text?.Trim() ?? "";
@@ -364,7 +371,6 @@ public partial class KasirView : UserControl
 
             RegisterMemberOverlay.IsVisible = false;
 
-            // Otomatis pasangkan member & nama customer yang baru terdaftar
             TxtMemberSearch.Text = noHp;
             OnCekMemberClick(null, new RoutedEventArgs());
         }
@@ -381,7 +387,6 @@ public partial class KasirView : UserControl
     {
         if (CartItems.Count == 0) return;
 
-        // PERCABANGAN 1: Produk Kategori Membership Wajib Menggunakan Member Resmi
         bool adaProdukMembership = CartItems.Any(item =>
         {
             var prod = _allProduk.FirstOrDefault(p => p.Id == item.ProdukId);
@@ -398,11 +403,9 @@ public partial class KasirView : UserControl
             return;
         }
 
-        // PERCABANGAN 2: Validasi Nama Customer (Wajib diisi walau Non-Member)
         _namaCustomer = TxtCustomerNama.Text?.Trim() ?? "";
         if (string.IsNullOrWhiteSpace(_namaCustomer))
         {
-            // Tampilkan error / fokuskan ke input nama customer
             TxtCustomerNama.Watermark = "WAJIB ISI NAMA CUSTOMER!";
             TxtCustomerNama.Focus();
             return;
@@ -483,28 +486,28 @@ public partial class KasirView : UserControl
             {
                 ProdukId = item.ProdukId,
                 NamaProduk = item.NamaProduk,
-                HargaSatuan = item.Harga,
+                HargaSatuan = (_selectedMember != null && string.Equals(item.NamaProduk, "Gym Harian", StringComparison.OrdinalIgnoreCase)) ? 0 : item.Harga,
                 Qty = item.Quantity,
-                Subtotal = item.Subtotal
+                Subtotal = (_selectedMember != null && string.Equals(item.NamaProduk, "Gym Harian", StringComparison.OrdinalIgnoreCase)) ? 0 : item.Subtotal
             }).ToList();
 
-            // Simpan Transaksi (memberId bisa null jika pelanggan umum)
             int? memberId = _selectedMember?.Id;
             string kodeTrx = DatabaseHelper.CreateTransaksi(_currentUser.Id, _totalHarga, _jumlahBayar, kembalian, details, memberId);
 
-            // Log Aktivitas
             DatabaseHelper.AddLog(_currentUser.Id, "Transaksi Baru", $"Membuat transaksi {kodeTrx} a.n {_namaCustomer} senilai Rp {_totalHarga:N0}");
 
-            // Tampilkan Struk
             ReceiptKodeText.Text = kodeTrx;
             ReceiptDateText.Text = DateTime.Now.ToString("dd MMM yyyy HH:mm");
-            ReceiptKasirText.Text = $"{_currentUser.NamaLengkap} | Pelanggan: {_namaCustomer}";
+            
+            string statusMemberText = _selectedMember != null ? $"Member: {_selectedMember.Nama}" : $"Pelanggan: {_namaCustomer}";
+
+            ReceiptKasirText.Text = $"{_currentUser.NamaLengkap} | {statusMemberText}";
 
             ReceiptItemsControl.ItemsSource = new ObservableCollection<CartItem>(CartItems.Select(c => new CartItem
             {
                 NamaProduk = c.NamaProduk,
                 Quantity = c.Quantity,
-                Harga = c.Harga
+                Harga = (_selectedMember != null && string.Equals(c.NamaProduk, "Gym Harian", StringComparison.OrdinalIgnoreCase)) ? 0 : c.Harga
             }));
 
             ReceiptTotalText.Text = $"Rp {_totalHarga:N0}";
